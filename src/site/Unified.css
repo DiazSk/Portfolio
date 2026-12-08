@@ -78,6 +78,7 @@
   .uni .ax-skip{bottom:116px}
   .uni .ax-c.bl{bottom:40px}
   .uni .ax-axis{left:30px}
+  .uni .ax-stage::before,.uni .ax-sq{left:30px} /* the intro's line runs straight on into the axis */
   .uni .ax-mark{width:32px;height:32px;margin-left:-16px;top:calc(50vh - 16px)}
   .uni .ax-mark b{font-size:11px}
   .uni .ax-ghost{font-size:14vw}
