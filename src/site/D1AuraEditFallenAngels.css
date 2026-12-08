@@ -68,6 +68,10 @@
 .f-skip{position:absolute;z-index:21;left:50%;bottom:16px;transform:translateX(-50%);background:none;border:1px solid rgba(243,234,219,.3);color:var(--cream-2);padding:7px 11px;cursor:pointer;transition:opacity var(--u-d2)}
 .f-skip:focus-visible{outline:2px solid var(--x);outline-offset:4px}
 .f-hero.done .f-skip{opacity:0;pointer-events:none}
+/* the soundtrack: Spotify's player, bottom left, shown only once the cold open has landed on the portrait */
+.f-sound{position:absolute;z-index:21;left:clamp(16px,3vw,40px);bottom:16px;width:min(300px,calc(100vw - 32px));height:80px;opacity:0;pointer-events:none;transition:opacity var(--u-d2)}
+.f-sound iframe{display:block;border:0}
+.f-hero.done .f-sound{opacity:1;pointer-events:auto}
 
 @media (prefers-reduced-motion:reduce){
   .ae-cut,.ae-vf,.f-skip{display:none}

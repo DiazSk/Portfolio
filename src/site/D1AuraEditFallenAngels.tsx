@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { nearScreen } from "./ProofKit";
 import "./D1AuraEditFallenAngels.css";
 import { Nav } from "./Nav";
@@ -97,6 +97,46 @@ const still = <div className="ae-st">
     <span className="ae-sl"><i /></span>
     <span className="ae-sl"><i /></span>
   </div>;
+/* The hero's soundtrack: "AURA" by Ogryzek, through Spotify's own embed, which has to stay visible with its branding.
+   Visitors press play in the player; it pauses when the hero leaves the screen. Spotify reports where the song is,
+   so while it plays beat() is the hero's clock and the art cuts on the beat. Without a Spotify login a visitor
+   hears Spotify's 30 s preview. */
+const TRACK = { uri: "spotify:track:2TNv2GxMpIO8AyPiD7TLxj", bpm: 180, every: 2 /* beats per cut */,
+  offset: 0 /* ms to the first downbeat: nudge this if the cuts land between hits */ };
+type SpotifyCtl = { addListener: (e: string, f: (ev: { data: { position: number; isPaused: boolean } }) => void) => void; pause: () => void; destroy: () => void };
+type SpotifyApi = { createController: (el: HTMLElement, o: object, cb: (c: SpotifyCtl) => void) => void };
+const sound = { pos: 0, at: 0, live: false };
+/* beats into the song, run on between Spotify's position reports, or -1 while it isn't playing */
+const beat = () => sound.live ? (sound.pos + performance.now() - sound.at - TRACK.offset) * TRACK.bpm / 60000 : -1;
+let api: Promise<SpotifyApi> | null = null;
+const loadApi = () => api ??= new Promise(res => {
+  (window as unknown as { onSpotifyIframeApiReady: (a: SpotifyApi) => void }).onSpotifyIframeApiReady = res;
+  const s = document.createElement("script");
+  s.src = "https://open.spotify.com/embed/iframe-api/v1";
+  s.async = true;
+  document.body.appendChild(s);
+});
+const HeroSound = ({ hero }: { hero: RefObject<HTMLElement | null> }) => {
+  const slot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let ctl: SpotifyCtl | null = null, gone = false;
+    const el = document.createElement("div");
+    slot.current?.appendChild(el);
+    void loadApi().then(a => gone || a.createController(el, { uri: TRACK.uri, width: "100%", height: 80 }, c => {
+      ctl = c;
+      c.addListener("playback_update", ({ data }) => {
+        sound.pos = data.position;
+        sound.at = performance.now();
+        sound.live = !data.isPaused;
+      });
+    }));
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting && sound.live) ctl?.pause(); }, { threshold: 0.15 });
+    if (hero.current) io.observe(hero.current);
+    return () => { gone = true; io.disconnect(); sound.live = false; ctl?.destroy(); el.remove(); };
+  }, [hero]);
+  return <div className="f-sound" ref={slot} />;
+};
+
 export const D1AuraEditFallenAngels = () => {
   const hero = useRef<HTMLElement>(null);
   const [clock, setClock] = useState("--:--");
@@ -151,7 +191,8 @@ export const D1AuraEditFallenAngels = () => {
       pt = 0,
       inside = false,
       frozen = false,
-      drift = [rnd(-1, 1), rnd(-1, 1)];
+      drift = [rnd(-1, 1), rnd(-1, 1)],
+      lastCut = -1;
     const land = (instant: boolean) => {
       phase = "landed";
       cut.classList.add("gone");
@@ -223,7 +264,17 @@ export const D1AuraEditFallenAngels = () => {
       /* scrub: horizontal speed shortens the hold down to 250ms and smears the bg, then coasts back */
       spd *= Math.pow(0.9, dt / F);
       const k = clamp01(spd / 2.2);
-      if (!frozen) {
+      const b = beat();
+      if (b >= 0) {
+        /* sound on: the music is the clock, a cut every TRACK.every beats, the drift timed to the same span */
+        const n = Math.floor(b / TRACK.every);
+        if (!frozen) {
+          age += dt;
+          if (n !== lastCut) cutBg();
+        }
+        lastCut = n;
+        hold = TRACK.every * 60000 / TRACK.bpm;
+      } else if (!frozen) {
         const eff = hold - (hold - 250) * k;
         prog += dt / eff;
         age += dt;
@@ -359,6 +410,7 @@ export const D1AuraEditFallenAngels = () => {
           <i className="ae-wf" />
         </div>
         <button type="button" className="f-skip f-mono">Skip intro</button>
+        <HeroSound hero={hero} />
         <Nav clock={clock} heroRef={hero} />
       </header>
     </div>;
