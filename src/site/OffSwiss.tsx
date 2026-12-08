@@ -69,7 +69,7 @@ const PANELS: {
 }, {
   id: "05",
   word: "Music",
-  label: "Now playing · live from Last.fm",
+  label: "Now playing · live from Spotify",
   body: <OffPlayer />
 }, {
   id: "06",

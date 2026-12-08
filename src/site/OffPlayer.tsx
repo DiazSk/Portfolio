@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { LASTFM } from "./OffPassions";
+import { LISTENBRAINZ } from "./OffPassions";
 import "./OffPlayer.css";
 
-/* a turntable (after Carter Ogunsola's radio) that shows what Zaid is listening to, live from Last.fm.
+/* a turntable (after Carter Ogunsola's radio) that shows what Zaid is listening to: live from Spotify, with ListenBrainz for the last played and the week.
    Display only: the record spins and the needle sits on it while he is playing something right now. */
 type Radio = {
   live: boolean;
@@ -13,24 +13,20 @@ type Radio = {
   top: string;
   plays: number;
 };
-const FM = (q: string) => fetch(`https://ws.audioscrobbler.com/2.0/?${q}&user=${encodeURIComponent(LASTFM.user)}&api_key=${LASTFM.key}&format=json`).then(r => r.json());
+/* reads need no key; 204 (stats not built yet) and 404 read as empty */
+/* the site's own server function: Spotify's "currently playing", the moment it changes (null when unreachable) */
+const SPOTIFY = () => fetch("/api/now-playing").then(r => r.ok ? r.json() : null).catch(() => null) as Promise<{ playing: boolean; title?: string; artist?: string; cover?: string } | null>;
+const LB = (path: string) => fetch(`https://api.listenbrainz.org/1/${path}`).then(r => r.ok && r.status !== 204 ? r.json() : null);
 const ago = (uts: number) => {
   const m = Math.max(1, Math.round((Date.now() / 1000 - uts) / 60));
   return m < 60 ? `${m}M AGO` : m < 1440 ? `${Math.round(m / 60)}H AGO` : `${Math.round(m / 1440)}D AGO`;
 };
-type Track = {
-  name: string;
-  artist: {
-    "#text": string;
-  };
-  image: {
-    "#text": string;
-  }[];
-  date?: {
-    uts: string;
-  };
-  "@attr"?: {
-    nowplaying?: string;
+type Listen = {
+  listened_at?: number;
+  track_metadata: {
+    track_name: string;
+    artist_name: string;
+    mbid_mapping?: { caa_release_mbid?: string };
   };
 };
 const useRadio = () => {
@@ -40,24 +36,27 @@ const useRadio = () => {
     let dead = false;
     const pull = async () => {
       try {
+        const u = encodeURIComponent(LISTENBRAINZ.user);
         const week = Math.floor(Date.now() / 1000) - 7 * 86400;
-        const [rec, top, wk] = await Promise.all([FM("method=user.getrecenttracks&limit=1"), FM("method=user.gettopartists&period=7day&limit=1"), FM(`method=user.getrecenttracks&limit=1&from=${week}`)]);
-        const tr = ([] as Track[]).concat(rec?.recenttracks?.track ?? [])[0];
+        /* ponytail: the week's count is capped at 1000 listens per request */
+        const [sp, now, rec, top, wk] = await Promise.all([SPOTIFY(), LB(`user/${u}/playing-now`), LB(`user/${u}/listens?count=1`), LB(`stats/user/${u}/artists?range=week&count=1`), LB(`user/${u}/listens?count=1000&min_ts=${week}`)]);
+        const live: Listen | undefined = now?.payload?.listens?.[0];
+        const tr: Listen | undefined = live ?? rec?.payload?.listens?.[0];
         if (dead) return;
-        if (!tr) {
+        if (!tr && !sp?.playing) {
           setFailed(true);
           return;
         }
-        const art = tr.image?.[tr.image.length - 1]?.["#text"] ?? "";
+        const m: Listen["track_metadata"] = tr?.track_metadata ?? { track_name: "", artist_name: "" }, cover = m.mbid_mapping?.caa_release_mbid;
+        const on = sp?.playing ? sp : null; /* Spotify, when it says something is on, wins over ListenBrainz */
         setR({
-          live: tr["@attr"]?.nowplaying === "true",
-          ago: tr.date ? ago(Number(tr.date.uts)) : "NOW",
-          title: tr.name,
-          artist: tr.artist?.["#text"] ?? "",
-          cover: art.includes("2a96cbd8b46e442fc41c2b86b821562f") ? "" : art,
-          /* Last.fm's blank star placeholder */
-          top: top?.topartists?.artist?.[0]?.name ?? "",
-          plays: Number(wk?.recenttracks?.["@attr"]?.total ?? 0)
+          live: !!on || !!live,
+          ago: on ? "NOW" : tr?.listened_at ? ago(tr.listened_at) : "NOW",
+          title: on?.title ?? m.track_name,
+          artist: on?.artist ?? m.artist_name,
+          cover: on?.cover ?? (cover ? `https://coverartarchive.org/release/${cover}/front-250` : ""),
+          top: top?.payload?.artists?.[0]?.artist_name ?? "",
+          plays: Number(wk?.payload?.count ?? 0)
         });
         setFailed(false);
       } catch {
@@ -65,7 +64,7 @@ const useRadio = () => {
       }
     };
     pull();
-    const id = setInterval(pull, 30000);
+    const id = setInterval(pull, 20000); /* the server caches Spotify for 20 s */
     return () => {
       dead = true;
       clearInterval(id);
@@ -116,7 +115,7 @@ export const OffPlayer = () => {
       <aside className="mp-side">
         <small>On the deck</small>
         <b>{on ? "Listening now." : "Off air."}</b>
-        <span>Live from my Spotify, through Last.fm. When the record spins, I'm listening right now.</span>
+        <span>Live from my Spotify. When the record spins, I'm listening right now.</span>
       </aside>
     </div>;
 };

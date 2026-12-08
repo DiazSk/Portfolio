@@ -24,5 +24,5 @@ export const FOOTBALL: [string, string][] = [
 export const GAMES = ["GTA", "RDR 2", "Ghost of Tsushima", "PUBG", "Call of Duty", "Minecraft"];
 export const GEAR = ["MacBook", "Gaming PC setups", "iPhone"];
 export const PASSIONS = ["Football", "Gym", "Travel", "Games", "Music", "Tech"];
-/* Last.fm: Zaid's public listening log (his Spotify scrobbles). The API key is the public, read-only one. */
-export const LASTFM = { user: "zaidsk7", key: "51a240a9babfe5788c6f59a3459ad384" };
+/* ListenBrainz: Zaid's public listening log, recorded from his Spotify. Reads need no key. */
+export const LISTENBRAINZ = { user: "zaidsk7" };
