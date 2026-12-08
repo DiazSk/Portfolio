@@ -17,7 +17,7 @@ const Img = ({
   cls?: string;
 }) => <figure className={`sw-ph ${cls}`}><img src={PH[k](900)} alt="" loading="lazy" />{MOCK(k) && <i>Mockup</i>}</figure>;
 /* the path, from resumeData (education, experience, availability) */
-const PATH: [string, string, string][] = [["2020 – 2024", "BE Computer Engineering (AI/ML)", "St. Francis Institute of Technology · Mumbai"], ["2025 – 2026", "MS Computer Science · 4.0", "Northeastern University, Khoury College · Seattle"], ["Spring 2025", "Technical Lead, CS5200", "Database Management Systems · Northeastern"], ["Fall 2025 –", "Co-author, The Laundering Effect", "Faculty-advised research · Northeastern"], ["Now", "TA, graduate Machine Learning", "Northeastern · Seattle"], ["Dec 2026", "Available full-time", "Data, AI & product engineering · remote or Seattle"]];
+const PATH: [string, string, string][] = [["2020 – 2024", "BE Computer Engineering (AI/ML)", "St. Francis Institute of Technology · Mumbai"], ["2025 – 2026", "MS Computer Science · 4.0", "Northeastern University, Khoury College · Seattle"], ["Spring 2025", "Technical Lead, CS5200", "Database Management Systems · Northeastern"], ["2025 – 2026", "NLP project: LLM paraphrase drift", "Academic project · Northeastern"], ["Summer 2026", "TA, graduate Machine Learning", "Northeastern · Seattle"], ["Dec 2026", "Available full-time", "Data, AI & product engineering · remote or Seattle"]];
 const PANELS: {
   id: string;
   word: string;
