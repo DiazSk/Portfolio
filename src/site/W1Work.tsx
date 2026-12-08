@@ -372,7 +372,7 @@ const Panel = ({
         <p className="w-pn-tag">{p.tagline}</p>
         <figure className="w-pn-fig">
           <img src={photoOf(p, i, 1200)} alt="" decoding="async" />
-          <figcaption>{p.photo ? p.short : "Mockup photo · project images to come"}</figcaption>
+          <figcaption>{p.short}</figcaption>
         </figure>
         <div className="w-pn-met"><b>{p.metric.value}</b><span>{p.metric.label}</span></div>
         <section className="w-pn-sec">
@@ -489,17 +489,21 @@ const Journey = ({
           const ym = cur[1] < f.y - 60 ? (cur[1] + f.y) / 2 : f.y - 80;
           go([cur[0], ym]);
           go([f.x, ym]);
+          /* the last glyph's ink reaches the frame's right edge and a comma hangs below it, so the line goes round
+             with clearance: R and B sit outside the frame (and outside the 30px chamfer that cuts each corner) */
+          const R = f.x + f.w + 40,
+            B = f.y + f.h + 30;
           const m = {
             kind: "word",
             idx: it.k,
-            pts: [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h]] as Pt[]
+            pts: [[f.x, f.y], [R, f.y], [R, B]] as Pt[]
           };
           go([f.x, f.y]);
-          go([f.x + f.w, f.y]);
-          go([f.x + f.w, f.y + f.h]);
+          go([R, f.y]);
+          go([R, B]);
           if (it.exit === "left") {
-            go([f.x, f.y + f.h]);
-            m.pts.push([f.x, f.y + f.h]);
+            go([f.x, B]);
+            m.pts.push([f.x, B]);
           }
           /* leaving bottom-left, the line must drop before it turns, or it would run back along the frame it just drew */
           dropFirst = it.exit === "left";
@@ -859,7 +863,6 @@ const Journey = ({
             
               <span className="w-p-img">
                 <img src={photoOf(p, i)} alt="" loading="lazy" />
-                {!p.photo && <em className="w-p-mock" aria-hidden="true">Mockup photo</em>}
               </span>
               <span className="w-p-body">
                 <span className="w-p-top"><b>P·{pad2(i + 1)}</b><span>{p.category}</span></span>

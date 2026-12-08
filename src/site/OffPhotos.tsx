@@ -21,7 +21,6 @@ export const PH = {
   vinyl: U("photo-1483412033650-1015ddeb83d1"),
   mac: U("photo-1589362281138-e3f7ebe47f1a")
 };
-export const MOCK = (k: keyof typeof PH) => k !== "siu";
 
 /* Lando's topographic ground: a few wobbly closed contours, drawn once from a fixed seed */
 export const Contours = ({
