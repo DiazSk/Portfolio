@@ -35,7 +35,7 @@
 /* the touch copy cue only exists where there is no hover */
 .k1-touch{display:none}
 @media (hover:none),(max-width:760px){
-  .uni .k1-touch{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 12px;background:#0a0a09;color:#f3eadb;
+  .uni .k1-touch{display:flex;width:max-content;align-items:center;gap:8px;margin-top:14px;padding:8px 12px;background:#0a0a09;color:#f3eadb;
     font:600 var(--t-xs)/1 "Martian Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
   .uni .k1-touch::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--u-hot)}
   .uni .k1-touch.done{background:var(--u-hot);color:#0a0a09}
@@ -96,7 +96,7 @@
   .uni .p02 .c-sq{height:44vw}
 
   /* contact: the address fits the screen */
-  .uni .k1-l1,.uni .k1-l2{font-size:12.5vw}
+  .uni .k1-l1,.uni .k1-l2{font-size:10.2vw}
 }
 @media (max-width:760px){
   /* the opening panel's name stays the big one; the travel photos sit together, above the list */

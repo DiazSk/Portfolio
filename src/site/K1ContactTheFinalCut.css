@@ -140,3 +140,10 @@
 
 /* the @ hangs below the baseline; give the outlined host a breath of air so its caps never touch it */
 .k1-l2{margin-top:.09em}
+
+/* the address on one line: user@ solid, host outlined, sized so all 18 characters fit the frame */
+.k1-mail{white-space:nowrap}
+.k1-l1,.k1-l2{display:inline-block;font-size:clamp(26px,10.2vw,196px)}
+.k1-l2{text-align:left;margin-top:0}
+.k1-liq{text-align:left}
+@media (max-width:760px){.k1-l1,.k1-l2{font-size:10.2vw}}
