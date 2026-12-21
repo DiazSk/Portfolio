@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import "./ContactBits.css";
 
 /* Facts only: the published address and profiles. The résumé PDF is pending from Zaid; drop it at this path. */
-export const EMAIL = "shaikh.zaid@northeastern.edu";
+export const EMAIL = "zaid07sk@gmail.com";
 export const LINKEDIN = "https://www.linkedin.com/in/zaidshaikhengineer";
 export const GITHUB = "https://github.com/DiazSk";
 export const RESUME = "/Zaid-Shaikh-Resume.pdf";

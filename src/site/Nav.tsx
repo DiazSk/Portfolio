@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
 import { glide } from "./Scroll";
 import "./Nav.css";
-const EMAIL = "shaikh.zaid@northeastern.edu";
+const EMAIL = "zaid07sk@gmail.com";
 /* em: rough width of the word in em at wdth 70, used only to size it to fit the gap */
 /* each item jumps to its section on this page (id = to). Contact falls back to email until the Contact section exists */
 const ITEMS: { n: string; w: string; em: number; s: string; to: string; fallback?: string }[] = [{

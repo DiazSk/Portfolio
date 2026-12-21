@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { nearScreen } from "./ProofKit";
 import "./S3Statement.css";
-const EMAIL = "shaikh.zaid@northeastern.edu";
+const EMAIL = "zaid07sk@gmail.com";
 const DASH = "https://diazsk.github.io/medicare-reimbursement-gap-analyzer/";
 
 /* one word per entry; em words are the serif italic pair */
