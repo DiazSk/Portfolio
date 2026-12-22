@@ -76,7 +76,7 @@ const fly = (p0: View, p1: View, rho = Math.SQRT2) => {
 
 /* MOCKUP photographs for the design preview only (Unsplash, hotlinked), in PROJECTS order.
    A project's own `photo` replaces its mockup the moment it exists. */
-const MOCK = ["photo-1629410484397-a4dcd74088a0", "photo-1500298281307-dcc46bf727d8", "photo-1685640206182-c51b8aa9b686", "photo-1553413077-190dd305871c", "photo-1589560989620-61bf48e97abb", "photo-1558494949-ef010cbdcc31", "photo-1516546453174-5e1098a4b4af"];
+const MOCK = ["" /* PNWER has its own photo */, "photo-1629410484397-a4dcd74088a0", "photo-1500298281307-dcc46bf727d8", "photo-1685640206182-c51b8aa9b686", "photo-1553413077-190dd305871c", "photo-1589560989620-61bf48e97abb", "photo-1558494949-ef010cbdcc31", "photo-1516546453174-5e1098a4b4af"];
 export const photoOf = (p: Project, i: number, w = 1400) => p.photo ?? `https://images.unsplash.com/${MOCK[i % MOCK.length]}?auto=format&fit=crop&w=${w}&q=75`;
 
 /* packets: small squares riding the drawn part of the path */
@@ -141,7 +141,7 @@ const SiuFigure = ({
 /* the line layout says it in three words; the wrap layout says the whole sentence, one word per project */
 const WORDS: Record<"line" | "wrap", string[]> = {
   line: ["Follow", "the", "data."],
-  wrap: ["Follow", "the", "data.", "{siu}", "systems,", "one", "line."] /* {siu}: the figure stands in for "seven" */
+  wrap: ["Follow", "the", "data.", "{siu}", "eight", "systems,", "one", "line."] /* {siu}: the No. 7 figure, kept as an image beside "eight" */
 };
 type Box = {
   x: number;
@@ -394,8 +394,9 @@ const Panel = ({
           <p className="w-pn-tech">{p.tech.join(" / ")}</p>
         </section>
         <div className="w-pn-act">
-          <a className="w-pn-btn" href={p.github} target="_blank" rel="noopener noreferrer">Read the repo <Arrow /></a>
-          {p.live && <a className="w-pn-link" href={p.live} target="_blank" rel="noopener noreferrer">Open the live dashboard <Arrow /></a>}
+          {/* a client project has no public repo: its live dashboard takes the main button */}
+          {p.github && <a className="w-pn-btn" href={p.github} target="_blank" rel="noopener noreferrer">Read the repo <Arrow /></a>}
+          {p.live && <a className={p.github ? "w-pn-link" : "w-pn-btn"} href={p.live} target="_blank" rel="noopener noreferrer">Open the live dashboard <Arrow /></a>}
         </div>
         {i < PROJECTS.length - 1 ? <button type="button" className="w-pn-next" onClick={() => onStep(1)}>
             <span>Next on the line</span><b>{PROJECTS[i + 1].short}</b><Arrow dir="r" />
@@ -856,7 +857,7 @@ const Journey = ({
                 {wd === "{siu}" ? <SiuFigure photo={siuPhoto} /> : <span className="w-word">{Array.from(wd).map((ch, k) => <span key={k} className="w-ch">{ch}</span>)}</span>}
               </span>)}
           </div>
-          <p className="w-sub">Seven systems, every repo public. The line runs through each one; open any poster for the decision behind it.</p>
+          <p className="w-sub">Eight systems, seven repos public. The line runs through each one; open any poster for the decision behind it.</p>
           {PROJECTS.map((p, i) => <button key={p.name} type="button" className={`w-post v${i % 3}${open === i ? " cur" : ""}`} onClick={() => show(i)} onFocus={e => {
           if (e.currentTarget.matches(":focus-visible")) goTo(i);
         }}>
@@ -895,7 +896,8 @@ const Journey = ({
       </div>
     </div>;
 };
-/* ---------- the breaker after Work: seven of seven, every repo public, each one a link ---------- */
+/* ---------- the breaker after Work: every public repo, each one a link (client work has none, so it isn't counted) ---------- */
+const REPOS = PROJECTS.filter(p => p.github);
 const repoOf = (u: string) => u.replace("https://github.com/", "");
 const Odo = ({
   n,
@@ -967,13 +969,13 @@ const RepoWall = () => {
     };
   }, []);
   return <div ref={ref} className={`w-rw${lit ? " lit" : ""}`}>
-      <RepoRow list={PROJECTS} dir="l" />
+      <RepoRow list={REPOS} dir="l" />
       <div className="w-rw-core">
-        <b className="w-rw-num" role="img" aria-label={`${PROJECTS.length} of ${PROJECTS.length}`}><Odo n={PROJECTS.length} /><i>/</i><Odo n={PROJECTS.length} late /></b>
+        <b className="w-rw-num" role="img" aria-label={`${REPOS.length} of ${REPOS.length}`}><Odo n={REPOS.length} /><i>/</i><Odo n={REPOS.length} late /></b>
         <p>Every repository is public.</p>
         <a href="https://github.com/DiazSk" target="_blank" rel="noopener noreferrer">All of them on GitHub <Arrow /></a>
       </div>
-      <RepoRow list={[...PROJECTS].reverse()} dir="r" />
+      <RepoRow list={[...REPOS].reverse()} dir="r" />
     </div>;
 };
 export const Work = ({
@@ -984,7 +986,7 @@ export const Work = ({
   siuPhoto?: string;
 }) => {
   return <section id="work" className="w1" aria-labelledby="w-work-h">
-      <h2 id="w-work-h" className="w-sr">Work. Follow the data: seven systems, every repo public.</h2>
+      <h2 id="w-work-h" className="w-sr">Work. Follow the data: eight systems, seven repos public.</h2>
       <Journey layout={layout} siuPhoto={siuPhoto} />
       <RepoWall />
     </section>;

@@ -10,13 +10,13 @@ const gb = (n: string) => `${GB}${n}.svg`;
 const t = (name: string, group: Group, used: string[], sym: string, ...logos: string[]): Tool => ({ name, group, used, sym, logos });
 
 export const BUILDS: Record<string, string> = {
-  MED: "Medicare Reimbursement Gap Analyzer", NYC: "NYC Taxi Data Lakehouse", FUN: "E-commerce Funnel Lakehouse",
+  PNW: "PNWER Critical Minerals Supply Chain Dashboard", MED: "Medicare Reimbursement Gap Analyzer", NYC: "NYC Taxi Data Lakehouse", FUN: "E-commerce Funnel Lakehouse",
   OLI: "E-Commerce Data Warehouse (Olist)", CRY: "Real-Time Cryptocurrency Market Analyzer", CHA: "Chatflow Messaging System", TRI: "TripMate",
 };
-export const SHORT: Record<string, string> = { MED: "Medicare", NYC: "NYC Taxi", FUN: "Funnel", OLI: "Olist", CRY: "Crypto", CHA: "Chatflow", TRI: "TripMate" };
+export const SHORT: Record<string, string> = { PNW: "PNWER", MED: "Medicare", NYC: "NYC Taxi", FUN: "Funnel", OLI: "Olist", CRY: "Crypto", CHA: "Chatflow", TRI: "TripMate" };
 
 export const TOOLS: Tool[] = [
-  t("Python", "de", ["MED", "FUN", "OLI"], "Py", di("python")),
+  t("Python", "de", ["PNW", "MED", "FUN", "OLI"], "Py", di("python")),
   t("Java", "de", ["CRY", "CHA"], "Ja", di("java")),
   t("SQL", "de", ["MED", "FUN"], "SQL"),
   t("Spark", "de", ["MED", "NYC", "FUN"], "Sp", di("apachespark")),

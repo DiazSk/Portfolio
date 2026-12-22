@@ -2,6 +2,74 @@
 export type Project = { name: string; short: string; category: string; tagline: string; metric: { value: string; label: string }; arch: { stage: string; items: string[] }[]; decision: { chose: string; over: string; because: string }; highlights: string[]; tech: string[]; github: string; live: string | null; photo?: string };
 export const PROJECTS: Project[] = [
  {
+  "name": "PNWER Critical Minerals Supply Chain Dashboard",
+  "short": "PNWER Critical Minerals",
+  "category": "Analytics Engineering",
+  "tagline": "Cross-border supply chain map of the Northwest's critical minerals, built for the Pacific NorthWest Economic Region and published as its public dashboard",
+  "metric": {
+   "value": "34",
+   "label": "cross-border routes · 74 transport legs · 24 of 32 producing mines"
+  },
+  "arch": [
+   {
+    "stage": "Research",
+    "items": [
+     "Company filings · rail and port documents",
+     "PNWER industry contacts"
+    ]
+   },
+   {
+    "stage": "Master",
+    "items": [
+     "Google Sheet · 35 tabs",
+     "16 validation rules"
+    ]
+   },
+   {
+    "stage": "Model",
+    "items": [
+     "Sites → routes → legs → crossings",
+     "Stable IDs · source per leg"
+    ]
+   },
+   {
+    "stage": "Sync",
+    "items": [
+     "Python · GitHub Actions hourly",
+     "Version-controlled CSVs"
+    ]
+   },
+   {
+    "stage": "Serve",
+    "items": [
+     "Tableau Public · 8 pages"
+    ]
+   }
+  ],
+  "decision": {
+   "chose": "Recording an undisclosed destination as \"Not disclosed\" and drawing unconfirmed legs dashed",
+   "over": "Filling gaps with the most likely route",
+   "because": "The dashboard is read by legislators and industry, so a plausible guess would be cited as fact. Continental's ore going to the Horne smelter came from a news report the company never confirmed, so it counts as Not disclosed. The gaps then show PNWER exactly where its members can fill in the rest."
+  },
+  "highlights": [
+   "Designed an 8-page Tableau dashboard of 86 critical-mineral sites across 10 U.S. states and Canadian provinces and territories, which PNWER published as a public resource",
+   "Modeled cross-border supply chains as a relational dataset joined on stable IDs, mapping 34 routes and 74 transport legs for 24 of the 32 producing mines, with every leg carrying its source, verification date and confidence; Red Dog's zinc alone travels 74 km by truck, 4,663 km by sea and 889 km by rail, crossing the Canada–U.S. border three times",
+   "Built a stdlib-only Python sync, run hourly by GitHub Actions, that mirrors the 35-tab master Sheet into version-controlled CSVs, plus 16 validation rules and a 408-column data dictionary checked before every merge; handed off with a written guide and a 13-chapter tutorial series so PNWER staff maintain it without the team"
+  ],
+  "tech": [
+   "Tableau",
+   "Python",
+   "GitHub Actions",
+   "Google Sheets",
+   "Data Modeling",
+   "Data Validation",
+   "Git"
+  ],
+  "github": "",
+  "live": "https://public.tableau.com/app/profile/steven.myers6253/viz/PNWER_Critical_Minerals_2026/Home",
+  "photo": "/images/projects/pnwer-dashboard-home.png"
+ },
+ {
   "name": "Medicare Reimbursement Gap Analyzer",
   "short": "Medicare Gap Analyzer",
   "category": "Data Engineering",

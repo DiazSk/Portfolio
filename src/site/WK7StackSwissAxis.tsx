@@ -136,7 +136,7 @@ export const WK7StackSwissAxis = () => {
           <p className="ax-c tr"><b className="ax-num">02</b> Work · the kit<br />Stack · 2026</p>
           <p className="ax-c bl">Scroll<br /><b className="ax-count">00</b> / 21</p>
           <button type="button" className="ax-c ax-skip" onClick={openSheet}>Or see all 21 at once <b>⊞</b></button>
-          <p className="ax-c br">Seven builds<br />Every repo public</p>
+          <p className="ax-c br">Eight builds<br />Seven repos public</p>
           <span className="ax-d two" aria-hidden>2</span>
           <span className="ax-d one" aria-hidden>1</span>
           <h2 id="ax-h" className="ax-title">

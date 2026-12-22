@@ -16,7 +16,7 @@ const ART = [
   A + "429292ae44a6c152f2854c010034d032dcc1657e7df1c596e133f33097eeb057.webp",
   A + "cdbcf20dad39d8489238607cdc500b0ee8746b18827cad0c486baf497a5ba4d1.webp",
 ];
-const WORDS = ["Seven", "systems.", "Every", "repo", "public.", "Your", "move."];
+const WORDS = ["Eight", "systems.", "Seven", "repos", "public.", "Your", "move."];
 const FRAME = 170;
 const [USER, HOST] = EMAIL.split("@");
 /* the hold, read as film timecode at 24 fps: 00:00:SS:FF */
