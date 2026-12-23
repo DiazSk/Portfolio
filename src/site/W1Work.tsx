@@ -912,14 +912,16 @@ const Odo = ({
   </span>;
 const RepoRow = ({
   list,
-  dir
+  dir,
+  mirror
 }: {
   list: Project[];
   dir: "l" | "r";
+  mirror?: boolean;
 }) => <div className={`w-rw-row ${dir}`}>
     <div className="w-rw-track">
-      {[0, 1].map(c => <span key={c} className="w-rw-set" aria-hidden={c === 1 ? true : undefined}>
-          {list.map(p => <a key={p.github} href={p.github} target="_blank" rel="noopener noreferrer" tabIndex={c === 1 ? -1 : undefined}>{repoOf(p.github)}<Arrow /></a>)}
+      {[0, 1].map(c => <span key={c} className="w-rw-set" aria-hidden={c === 1 || mirror ? true : undefined}>
+          {list.map(p => <a key={p.github} href={p.github} target="_blank" rel="noopener noreferrer" tabIndex={c === 1 || mirror ? -1 : undefined}>{repoOf(p.github)}<Arrow /></a>)}
         </span>)}
     </div>
   </div>;
@@ -975,7 +977,7 @@ const RepoWall = () => {
         <p>Every repository is public.</p>
         <a href="https://github.com/DiazSk" target="_blank" rel="noopener noreferrer">All of them on GitHub <Arrow /></a>
       </div>
-      <RepoRow list={[...REPOS].reverse()} dir="r" />
+      <RepoRow list={[...REPOS].reverse()} dir="r" mirror />
     </div>;
 };
 export const Work = ({

@@ -91,10 +91,10 @@ export const ProofPositions = () => {
       el.textContent = String(Math.round(from + (to - from) * e));
     }
   });
-  return <section ref={root} id="proof" className="ps" aria-label="Positions">
+  return <section ref={root} id="proof" className="ps" aria-labelledby="ps-h">
       <div ref={stage} className="ps-stage" data-i="0">
         <header className="ps-top">
-          <span><b>01</b> Measured</span>
+          <span id="ps-h" role="heading" aria-level={2}><b>01</b> Measured</span>
           <span className="ps-ticks" aria-hidden="true">{CLAIMS.map((_, i) => <i key={i} style={{
             "--k": i
           } as CSSProperties} />)}</span>
@@ -107,6 +107,7 @@ export const ProofPositions = () => {
             "--l": j
           } as CSSProperties}>
                   <span className="ps-txt"><Line s={l} /></span><i className="ps-wipe" aria-hidden="true" />
+                  {/* lines are blocks on screen; the space keeps them apart when read aloud */}{" "}
                 </span>)}
             </h3>
             <div className="ps-foot">

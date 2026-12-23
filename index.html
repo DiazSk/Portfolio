@@ -3,16 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/assets/logos/logo.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap"
-    />
     <!-- the hero portrait is the largest paint; fetch it before the script asks for it -->
     <link rel="preload" as="image" href="/assets/site/d186c6239103fffd146f041d0af58e5cb4fb484743b3663cf7404e53273de76f.webp" fetchpriority="high" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+    <meta name="theme-color" content="#0a0a09" />
+    <link rel="canonical" href="https://zaid-data.vercel.app/" />
+
     <!-- Primary Meta Tags -->
     <title>Zaid Shaikh - Data Engineer | Northeastern University</title>
     <meta name="title" content="Zaid Shaikh | Data Engineer - Northeastern University" />
@@ -20,20 +16,51 @@
     <meta name="keywords" content="Data Engineer, Zaid Shaikh, Northeastern University, Apache Airflow, Kafka, Flink, dbt, SQL, Python, AWS, Azure, Terraform, Databricks, Snowflake, Data Engineer 2026" />
     <meta name="author" content="Zaid Shaikh" />
     
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph: the share card is the hero's red field, portrait and lines (public/og.jpg, 1200x630) -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Zaid Shaikh" />
     <meta property="og:url" content="https://zaid-data.vercel.app/" />
     <meta property="og:title" content="Zaid Shaikh | Data Engineer" />
-    <meta property="og:description" content="Data Engineering student at Northeastern University building production-grade data pipelines. Airflow • Kafka • Flink • dbt • AWS • Terraform" />
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://zaid-data.vercel.app/" />
-    <meta property="twitter:title" content="Zaid Shaikh | Data Engineer" />
-    <meta property="twitter:description" content="Data Engineering student at Northeastern University building production-grade data pipelines. Airflow • Kafka • Flink • dbt • AWS • Terraform" />
+    <meta property="og:description" content="Data engineer who also builds AI products. Every pipeline I build ships with the number that decided it. Seattle, full-time from December 2026." />
+    <meta property="og:image" content="https://zaid-data.vercel.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Zaid Shaikh in dark sunglasses over a gold-toned painting, beside his name and the line: Data engineer who also builds AI products. Seattle, full-time from December 2026." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Zaid Shaikh | Data Engineer" />
+    <meta name="twitter:description" content="Data engineer who also builds AI products. Every pipeline I build ships with the number that decided it. Seattle, full-time from December 2026." />
+    <meta name="twitter:image" content="https://zaid-data.vercel.app/og.jpg" />
+    <meta name="twitter:image:alt" content="Zaid Shaikh in dark sunglasses over a gold-toned painting, beside his name and the line: Data engineer who also builds AI products. Seattle, full-time from December 2026." />
+
+    <!-- who this page is about, for search engines: facts that are on the page, nothing more -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Zaid Shaikh",
+        "url": "https://zaid-data.vercel.app/",
+        "jobTitle": "Data Engineer",
+        "email": "mailto:zaid07sk@gmail.com",
+        "address": { "@type": "PostalAddress", "addressLocality": "Seattle", "addressRegion": "WA", "addressCountry": "US" },
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "Northeastern University" },
+          { "@type": "CollegeOrUniversity", "name": "St. Francis Institute of Technology" }
+        ],
+        "sameAs": ["https://github.com/DiazSk", "https://www.linkedin.com/in/zaidshaikhengineer"]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:40rem;margin:0 auto;padding:12vh 24px;color:#f3eadb;font:16px/1.6 Archivo,system-ui,sans-serif">
+        <h1 style="font-size:3rem;line-height:1;margin:0 0 1rem">Zaid Shaikh</h1>
+        <p>Data engineer who also builds AI products. Seattle, full-time from December 2026.</p>
+        <p><a style="color:#ff4a2a" href="mailto:zaid07sk@gmail.com">zaid07sk@gmail.com</a> · <a style="color:#ff4a2a" href="https://github.com/DiazSk">GitHub</a> · <a style="color:#ff4a2a" href="https://www.linkedin.com/in/zaidshaikhengineer">LinkedIn</a> · <a style="color:#ff4a2a" href="/Zaid-Shaikh-Resume.pdf">Résumé (PDF)</a></p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

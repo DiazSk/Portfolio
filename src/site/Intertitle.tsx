@@ -28,7 +28,8 @@ export const Intertitle = ({ lines, tone }: Props) => {
   const total = words.flat().length;
   let k = 0;
   return (
-    <section ref={ref} className={`itl itl-${tone}`} aria-label={lines.join(" ")} style={{ "--n": total } as CSSProperties}>
+    <section ref={ref} className={`itl itl-${tone}`} style={{ "--n": total } as CSSProperties}>
+      <p className="u-sr">{lines.join(" ")}</p>
       <p className="itl-card" aria-hidden>
         {words.map((ws, li) => (
           <span key={li} className={`itl-line l${li}`}>

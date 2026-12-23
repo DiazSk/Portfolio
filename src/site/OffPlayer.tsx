@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { LISTENBRAINZ } from "./OffPassions";
 import "./OffPlayer.css";
 
@@ -11,7 +11,7 @@ type Radio = {
   artist: string;
   cover: string;
   top: string;
-  plays: number;
+  plays: number | null; /* null when the week could not be read */
 };
 /* reads need no key; 204 (stats not built yet) and 404 read as empty */
 /* the site's own server function: Spotify's "currently playing", the moment it changes (null when unreachable) */
@@ -29,17 +29,26 @@ type Listen = {
     mbid_mapping?: { caa_release_mbid?: string };
   };
 };
-const useRadio = () => {
+const useRadio = (ref: RefObject<HTMLElement | null>) => {
   const [r, setR] = useState<Radio | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    let dead = false;
+    const el = ref.current;
+    if (!el) return;
+    let dead = false,
+      id = 0,
+      near = false;
+    const u = encodeURIComponent(LISTENBRAINZ.user);
+    /* the week's rotation and play count are read once a visit (the count alone is a ~150 KB answer); a failed read retries next pull */
+    /* ponytail: the week's count is capped at 1000 listens per request */
+    let weekly: Promise<[{ payload?: { artists?: { artist_name: string }[] } } | null, { payload?: { count?: number } } | null]> | null = null;
     const pull = async () => {
       try {
-        const u = encodeURIComponent(LISTENBRAINZ.user);
-        const week = Math.floor(Date.now() / 1000) - 7 * 86400;
-        /* ponytail: the week's count is capped at 1000 listens per request */
-        const [sp, now, rec, top, wk] = await Promise.all([SPOTIFY(), LB(`user/${u}/playing-now`), LB(`user/${u}/listens?count=1`), LB(`stats/user/${u}/artists?range=week&count=1`), LB(`user/${u}/listens?count=1000&min_ts=${week}`)]);
+        weekly ??= Promise.all([LB(`stats/user/${u}/artists?range=week&count=1`), LB(`user/${u}/listens?count=1000&min_ts=${Math.floor(Date.now() / 1000) - 7 * 86400}`)]).catch(() => {
+          weekly = null;
+          return [null, null];
+        });
+        const [sp, now, rec, [top, wk]] = await Promise.all([SPOTIFY(), LB(`user/${u}/playing-now`), LB(`user/${u}/listens?count=1`), weekly]);
         const live: Listen | undefined = now?.payload?.listens?.[0];
         const tr: Listen | undefined = live ?? rec?.payload?.listens?.[0];
         if (dead) return;
@@ -56,32 +65,50 @@ const useRadio = () => {
           artist: on?.artist ?? m.artist_name,
           cover: on?.cover ?? (cover ? `https://coverartarchive.org/release/${cover}/front-250` : ""),
           top: top?.payload?.artists?.[0]?.artist_name ?? "",
-          plays: Number(wk?.payload?.count ?? 0)
+          plays: wk ? Number(wk.payload?.count ?? 0) : null
         });
         setFailed(false);
       } catch {
         if (!dead) setFailed(true);
       }
     };
-    pull();
-    const id = setInterval(pull, 20000); /* the server caches Spotify for 20 s */
+    /* poll only while Off the clock is near the screen and the tab is showing; the server caches Spotify for 20 s */
+    const sync = () => {
+      const want = near && !document.hidden;
+      if (want && !id) {
+        pull();
+        id = window.setInterval(pull, 20000);
+      } else if (!want && id) {
+        clearInterval(id);
+        id = 0;
+      }
+    };
+    const io = new IntersectionObserver(([e]) => {
+      near = e.isIntersecting;
+      sync();
+    }, { rootMargin: "100% 0px" });
+    io.observe(el.closest("section") ?? el);
+    document.addEventListener("visibilitychange", sync);
     return () => {
       dead = true;
+      io.disconnect();
       clearInterval(id);
+      document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [ref]);
   return {
     r,
     failed
   };
 };
 export const OffPlayer = () => {
+  const box = useRef<HTMLDivElement>(null);
   const {
     r,
     failed
-  } = useRadio();
+  } = useRadio(box);
   const on = !!r?.live;
-  return <div className="mp">
+  return <div className="mp" ref={box}>
       <div className={`tt${on ? " on" : ""}`} role="img" aria-label={r ? `${on ? "Listening now" : `Last played ${r.ago.toLowerCase()}`}: ${r.title} by ${r.artist}` : "Turntable"}>
         <div className="tt-deck">
           {[0, 1, 2, 3].map(i => <i key={i} className={`tt-screw sc${i}`} aria-hidden="true" />)}
@@ -108,7 +135,7 @@ export const OffPlayer = () => {
           </div>
           <div className="tt-side">
             <p><span>ROTATION::</span><b>{r?.top || "—"}</b></p>
-            <p><span>7 DAYS::</span><b>{r ? `${r.plays.toLocaleString()} PLAYS` : "—"}</b></p>
+            <p><span>7 DAYS::</span><b>{r?.plays != null ? `${r.plays.toLocaleString()} PLAYS` : "—"}</b></p>
           </div>
         </div>
       </div>

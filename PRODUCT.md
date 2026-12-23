@@ -43,7 +43,7 @@ The measurement rows state each number against the baseline it beat, and every f
 
 **Open decision: "120M+".** That derived floor is now rendered as a giant metric in 01 Measured and in the menu caption. Keep it, relabel it, or replace it with a measured per-project number: Zaid's call.
 
-**Contact:** copy-email (click on desktop, tap on phones), `mailto:`, LinkedIn, GitHub, and a résumé download. **The résumé PDF is still pending from Zaid**; the button points at `/Zaid-Shaikh-Resume.pdf`, which does not exist yet. **A real contact form is a planned capability** and should re-wire to the existing Resend handler at `api/contact.js`.
+**Contact:** copy-email (click on desktop, tap on phones), `mailto:`, LinkedIn, GitHub, and a résumé download. The résumé PDF is live at `/Zaid-Shaikh-Resume.pdf` (the public copy, without the phone number), with `/resume` as a short link. **A real contact form is a planned capability** and should re-wire to the existing Resend handler at `api/contact.js`.
 
 The handler was rebuilt on 2026-09-19 and is dormant but correct: one notification email to Zaid, in the site's design system, with every field escaped before it reaches the HTML. **The auto-reply to the visitor was deleted, not restyled.** It was sent to whatever address the caller supplied, which made this public endpoint an open relay for mailing strangers from the site's domain; it repeated the "80GB" figure retracted on 2026-09-17; and it promised response times ("Job Opportunities: Within 24 hours") that nothing backs. Do not reintroduce an auto-reply without solving the relay first.
 
@@ -55,7 +55,7 @@ The handler was rebuilt on 2026-09-19 and is dormant but correct: one notificati
 
 **Architecture schematics:** each project carries an `architecture` array in `src/constants/resumeData.js`, rendered by `src/components/ArchitectureDiagram.jsx` inside the expanded project card. Every stage was derived from that project's own description and highlights. **Six of the seven are pending Zaid's verification** — he agreed to check each before it ships. The Medicare Gap Analyzer's stages are derived from his own verified `resume-bullets.md` and need no further check. They are the site's only architecture visuals now that the unverified PNGs are gone.
 
-**No social preview image.** `index.html` declares no `og:image` or `twitter:image`, so shared links render without a thumbnail. Open decision, not an oversight to fix silently.
+**Social preview image (added 2026-12-22, confirmed by Zaid).** `public/og.jpg`, 1200×630, is the hero as a visitor lands on it (the red field with the Wanderer screened gold, the cut-out portrait inside the freeze-frame viewfinder) with his name, the hero line ("Data engineer who also builds AI products.") and "Seattle · full-time from December 2026"; no new claims. `index.html` declares it as `og:image` and `twitter:image`.
 
 **Open / undecided:** production domain; the 120M+ metric (above); real photography to replace every "Mockup" image (project posters, Off the clock panels, hero cuts); whether `api/contact.js` stays now that the new Contact has no form.
 
@@ -65,7 +65,7 @@ The handler was rebuilt on 2026-09-19 and is dormant but correct: one notificati
 
 - Name and identity: **Zaid Shaikh**, Seattle, WA. Wordmark is currently the plain text "Zaid."
 - Voice: declarative and specific. States what was built and what it measured; no aspiration language, no superlatives, no "passionate about." First person, past tense, numbers over adjectives.
-- Real links only: GitHub `DiazSk`, LinkedIn `zaidshaikhengineer`, email `shaikh.zaid@northeastern.edu`.
+- Real links only: GitHub `DiazSk`, LinkedIn `zaidshaikhengineer`, email `zaid07sk@gmail.com` (the public address since 2026-12-20; it replaced `shaikh.zaid@northeastern.edu`).
 - **Visual world (2026-11-25, supersedes the vermilion/Bricolage "Signal Field").** One ink `#0a0a09`, one paper `#f3eadb`, one red `#ff4a2a`; the hero's red field only on the bookends (Hero, Contact). Archivo (`wdth 62` display / `100` text), Instrument Serif italic for the one human word, Martian Mono for anything measured. Five numbered chapters, each with its own signature object. DESIGN.md is the full system.
 
 ## Evidence on Hand
@@ -74,7 +74,7 @@ The handler was rebuilt on 2026-09-19 and is dormant but correct: one notificati
 
 - **A live, interactive dashboard** for the Medicare Reimbursement Gap Analyzer: <https://diazsk.github.io/medicare-reimbursement-gap-analyzer/>. DuckDB-WASM over tiered Parquet, so a reader queries all 9.66M rows in their own browser — no backend, no sign-in, nothing that can expire. This is the strongest proof artifact on the site. Linked from the hero and from the project card.
 - **A second live dashboard** for the E-commerce Funnel Lakehouse: <https://diazsk.github.io/ecommerce-funnel-lakehouse/>. Static, hand-built SVG charts, and its explorer can put the excluded Nov 14–17 tracking gap *back in* — so a reader can watch every headline result reverse rather than taking the exclusion on trust. Linked from the project card only; the hero keeps one artifact.
-- **Public GitHub repositories** for all seven featured projects — browsable source and READMEs.
+- **Public GitHub repositories** for seven of the eight featured projects — browsable source and READMEs. The eighth, PNWER Critical Minerals, is client work with no repository; its proof is the published Tableau dashboard.
 - Measured metrics cited in résumé data: 21,091 msg/s sustained (Chatflow), 12.8 ms p95 REST latency at 1,640 req/s and 0 duplicates / 0 missed across 17,969 trades (Crypto Analyzer), 9.66M CMS rows (Medicare Gap Analyzer), +2.5 pp cart reach on 109.8M events with a 95% CI (Funnel Lakehouse), 2.8M records (NYC Taxi), 4.0 GPA.
 
 *Updated 2026-09-27* from the reworked repos. **The "sub-100ms Kafka-to-browser" claim is retired** — the analyzer's own benchmarks now measure p95 exchange-to-client lag at 166 ms, so the old figure is not supported and must not return. The card does carry a **12.8 ms** figure, and the two must not be conflated: 12.8 ms is the *REST API's* p95 at 10 concurrent clients, not the pipeline end to end. Any copy that drops the "REST" qualifier has silently reinstated the retired claim. The "146 dbt tests" figure belonged to Modern-E-commerce-Analytics-Platform, which was rebuilt and renamed to ecommerce-funnel-lakehouse; it is a different project now and the number no longer describes anything on the site.
@@ -86,7 +86,7 @@ The handler was rebuilt on 2026-09-19 and is dormant but correct: one notificati
 - The architecture PNGs formerly in `public/assets/projects/` were never confirmed as accurate and have been deleted (2026-09-16) along with the rest of the retired space-theme assets — 28MB, of which only the favicon was referenced. They remain in git history if ever needed. The live architecture schematics are now rendered from data, not images.
 - **No screen recordings or GIFs exist.** Two systems now have a live surface: the Medicare Gap Analyzer and the E-commerce Funnel Lakehouse, both static dashboards on GitHub Pages with no backend to expire. Do not imply a live feed for the other four.
 
-**Portrait:** supplied 2026-09-18 and live at `public/assets/portrait.webp` — 900x1350, WebP q82, 43 KB. It replaced a 2.1 MB PNG and an unused 1.2 MB JPEG that were both being deployed. If the file is ever removed the About grid drops that column and the bio widens into it, rather than showing a broken image or a stand-in avatar.
+**Portrait:** the hero uses the cut-out at `public/assets/site/d186c623….webp` (1500×1350, transparent background), preloaded as the largest paint. The earlier `public/assets/portrait.webp` (900×1350, supplied 2026-09-18) is no longer referenced by the page.
 
 **Must never be fabricated:** testimonials, references, employer names, customer logos, press mentions, user counts, revenue or cost-savings figures beyond those already in resumeData, or any claim of professional industry employment. All experience to date is academic, research, or self-directed project work.
 

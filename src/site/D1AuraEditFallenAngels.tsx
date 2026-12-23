@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { nearScreen } from "./ProofKit";
+import { afterLoad, nearScreen } from "./ProofKit";
 import "./D1AuraEditFallenAngels.css";
 import { Nav } from "./Nav";
 const wanderer = "/assets/site/54c201dbd2b4b97cff3596082d27269b1233ea0cdcbcb40709a26c5cec01435d.webp";
@@ -122,14 +122,16 @@ const HeroSound = ({ hero }: { hero: RefObject<HTMLElement | null> }) => {
     let ctl: SpotifyCtl | null = null, gone = false;
     const el = document.createElement("div");
     slot.current?.appendChild(el);
-    void loadApi().then(a => gone || a.createController(el, { uri: TRACK.uri, width: "100%", height: 80 }, c => {
+    /* the player is a third-party page in a frame: it waits until this page has loaded, then names its frame for screen readers */
+    afterLoad(() => void loadApi().then(a => gone || a.createController(el, { uri: TRACK.uri, width: "100%", height: 80 }, c => {
       ctl = c;
+      slot.current?.querySelector("iframe")?.setAttribute("title", "Spotify player: AURA by Ogryzek");
       c.addListener("playback_update", ({ data }) => {
         sound.pos = data.position;
         sound.at = performance.now();
         sound.live = !data.isPaused;
       });
-    }));
+    })), 1000);
     const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting && sound.live) ctl?.pause(); }, { threshold: 0.15 });
     if (hero.current) io.observe(hero.current);
     return () => { gone = true; io.disconnect(); sound.live = false; ctl?.destroy(); el.remove(); };
@@ -161,6 +163,7 @@ export const D1AuraEditFallenAngels = () => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let cur = shot(wanderer, 1.04, 1.04);
     paint(bgSt, cur);
+    afterLoad(() => h.querySelectorAll<HTMLImageElement>("img[data-src]").forEach(i => { i.src ||= i.dataset.src!; }), 0);
     if (reduced) {
       bgSt.style.transform = "scale(1.04)";
       h.classList.add("open", "done");
@@ -352,9 +355,7 @@ export const D1AuraEditFallenAngels = () => {
     if (matchMedia("(max-width: 760px)").matches) {
       land(true);
       startTick();
-      const later = () => window.setTimeout(() => preload(ART), 1500);
-      if (document.readyState === "complete") later();
-      else window.addEventListener("load", later, { once: true });
+      afterLoad(() => preload(ART));
     } else {
       /* desktop: preload everything, black until then, at most 1.2s, then the cold open */
       Promise.race([Promise.all(preload([...ART, photoUrl])), new Promise(res => window.setTimeout(res, 1200))]).then(() => {
@@ -400,7 +401,7 @@ export const D1AuraEditFallenAngels = () => {
         </div>
         <div className="f-fig">
           <img src={photoUrl} alt="Portrait of Zaid Shaikh in dark sunglasses and a black t-shirt" width={1500} height={1350} />
-          <div className="f-data" aria-hidden="true"><img src={dataUrl} alt="" width={1500} height={1350} fetchPriority="low" decoding="async" /></div>
+          <div className="f-data" aria-hidden="true"><img data-src={dataUrl} alt="" width={1500} height={1350} decoding="async" /></div>
           <div className="ae-vf" aria-hidden="true"><i className="tl" /><i className="tr" /><i className="bl" /><i className="br" /></div>
         </div>
         <div className="f-melt" />
@@ -409,9 +410,9 @@ export const D1AuraEditFallenAngels = () => {
           {still}
           <i className="ae-wf" />
         </div>
+        <Nav clock={clock} heroRef={hero} />
         <button type="button" className="f-skip f-mono">Skip intro</button>
         <HeroSound hero={hero} />
-        <Nav clock={clock} heroRef={hero} />
       </header>
     </div>;
 };

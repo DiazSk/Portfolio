@@ -107,9 +107,10 @@ export const OffSwiss = () => {
       posters.forEach((e, k) => { e.style.transform = flat ? "" : `translate3d(0,${off * (k - 2.5) * 6}svh,0)`; });
     });
   }, false);
-  return <section ref={root} id="off-the-clock" className="sw" aria-label="Off the clock" style={{
+  return <section ref={root} id="off-the-clock" className="sw" aria-labelledby="sw-h" style={{
     "--n": PANELS.length
   } as CSSProperties}>
+      <h2 id="sw-h" className="u-sr">Off the clock</h2>
       <div className="sw-stage">
         <div className="sw-track">
           {PANELS.map(p => <article key={p.id} className={`sw-panel p${p.id}`}>

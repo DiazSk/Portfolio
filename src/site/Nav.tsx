@@ -94,6 +94,8 @@ export const Nav = ({
     if (!h || !o) return;
     const W = h.clientWidth,
       H = h.clientHeight;
+    /* the x-ray face is fetched after load; opened sooner, fetch it now so every copy carries it */
+    h.querySelectorAll<HTMLImageElement>("img[data-src]").forEach(i => { i.src ||= i.dataset.src!; });
     /* the art and film layers come along so every strip has the landing page's exact red */
     const src = [".ae-bg", ".ae-fx", ".f-name", ".f-fig", ".f-melt"].map(q => h.querySelector<HTMLElement>(q));
     o.querySelectorAll<HTMLElement>(".na-snap").forEach(s => {
@@ -145,6 +147,16 @@ export const Nav = ({
     });
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
+      /* Tab cycles through the menu and its close button; the page behind it is covered */
+      if (e.key === "Tab" && ov.current) {
+        const stops = [...ov.current.querySelectorAll<HTMLElement>("a[href], button"), btn.current].filter((x): x is HTMLElement => !!x);
+        const at = stops.indexOf(document.activeElement as HTMLElement);
+        const out = e.shiftKey ? at <= 0 : at === stops.length - 1 || at < 0;
+        if (out) {
+          e.preventDefault();
+          stops[e.shiftKey ? stops.length - 1 : 0].focus();
+        }
+      }
     };
     window.addEventListener("keydown", key);
     window.addEventListener("resize", fill);

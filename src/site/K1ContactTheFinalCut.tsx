@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Announce, EMAIL, GITHUB, LINKEDIN, RESUME, reduced, useHold } from "./ContactBits";
+import { afterLoad } from "./ProofKit";
 import "./K1ContactTheFinalCut.css";
 
 /* K1 · THE FINAL CUT. v1's colours (the hero's red field, gold art screened over it) with v3's type:
@@ -79,7 +80,8 @@ export const K1ContactTheFinalCut = () => {
   };
 
   useEffect(() => {
-    ART.forEach(src => { const im = new Image(); im.src = src; });
+    /* the cut's art is half a megabyte at the foot of the page: fetch it once the page has loaded, never alongside the portrait */
+    afterLoad(() => ART.forEach(src => { const im = new Image(); im.src = src; }), 2000);
     const el = root.current; if (!el) return;
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { threshold: .45 });
     io.observe(el);
@@ -90,7 +92,7 @@ export const K1ContactTheFinalCut = () => {
 
   return (
     <div className="kx">
-      <section ref={root} id="contact" className={`k1 ${phase}${hold.state !== "idle" ? " " + hold.state : ""}`} aria-label="Contact">
+      <section ref={root} id="contact" className={`k1 ${phase}${hold.state !== "idle" ? " " + hold.state : ""}`} aria-labelledby="k1-h">
         <div className="k1-field" aria-hidden>
           <img className="k1-art" loading="lazy" decoding="async" src={phase === "cut" ? ART[i % ART.length] : ART[0]} alt="" />
           <div className="k1-vig" />
@@ -105,7 +107,7 @@ export const K1ContactTheFinalCut = () => {
 
         <div className="k1-frame">
           <header className="k1-top kx-mono">
-            <span><b className="k1-num">05</b> Contact</span>
+            <span id="k1-h" role="heading" aria-level={2}><b className="k1-num">05</b> Contact</span>
             <span className="k1-reel">Freeze frame · end of reel</span>
             <button type="button" className="k1-replay" onClick={run}>↻ Replay the cut</button>
           </header>

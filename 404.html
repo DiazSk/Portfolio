@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0a0a09" />
+    <title>Not found | Zaid Shaikh</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logos/logo.svg" />
+    <!-- the site's own faces and reset; Vercel serves this page for any address that doesn't exist -->
+    <link rel="stylesheet" href="/src/index.css" />
+    <style>
+      .nf { min-height: 100svh; box-sizing: border-box; display: grid; align-content: space-between; gap: 48px; padding: clamp(24px, 5vw, 72px); color: #f3eadb; }
+      .nf-mono { margin: 0; font: 500 12px/1.6 "Martian Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+      .nf-mono b { color: #ff4a2a; font-weight: 600; margin-right: .5em; }
+      .nf-big { margin: 0; font: 900 clamp(88px, 19vw, 300px)/.82 "Archivo", sans-serif; font-variation-settings: "wdth" 62; text-transform: uppercase; letter-spacing: -.01em; word-spacing: .14em; }
+      .nf-line { margin: .5em 0 0; max-width: 24ch; font: italic 400 clamp(26px, 3.4vw, 46px)/1.1 "Instrument Serif", serif; }
+      .nf-line em { color: #ff4a2a; }
+      .nf-links { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+      .nf-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font: 500 12px/1 "Martian Mono", monospace; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid #f3eadb55; }
+      .nf-links a:hover, .nf-links a:focus-visible { border-color: #ff4a2a; color: #ff4a2a; }
+      .nf-links a:focus-visible { outline: 2px solid #ff4a2a; outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <main class="nf">
+      <p class="nf-mono"><b>404</b> Not found</p>
+      <div>
+        <h1 class="nf-big">Not on the line.</h1>
+        <p class="nf-line">That address isn't on this site. <em>The work is all on one page.</em></p>
+      </div>
+      <p class="nf-links">
+        <a href="/">← Back to the start</a>
+        <a href="/#work">The work</a>
+        <a href="/Zaid-Shaikh-Resume.pdf">Résumé (PDF)</a>
+        <a href="mailto:zaid07sk@gmail.com">zaid07sk@gmail.com</a>
+      </p>
+    </main>
+  </body>
+</html>

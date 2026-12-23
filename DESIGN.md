@@ -67,7 +67,7 @@ The site lives in `src/site/`. It was designed and verified on the MagicPath can
 | 02 Work | paper | Work | The line: seven project posters on one ride, plus the detail panel |
 | (Work, cont.) | paper | Work · the kit | The Swiss axis: 21 tools in six layers, sticker collages, the all-21 sheet |
 | 03 Beyond | ink | Beyond the pipeline | `git log --graph`: data engineering is `main`, the second track branches off it |
-| 04 Off the clock | paper | Off the clock | Swiss poster grid of panels; game posters; live Last.fm turntable |
+| 04 Off the clock | paper | Off the clock | Swiss poster grid of panels; game posters; a turntable live from Spotify (ListenBrainz for the last played and the week) |
 | 05 Contact | red field | Contact | The Final Cut: the email as a liquid-fill copy target, the slate, the credits footer |
 
 ## Colors
@@ -81,6 +81,7 @@ The site lives in `src/site/`. It was designed and verified on the MagicPath can
 
 - **Three faces, three jobs.** Archivo for everything structural, Instrument Serif italic for the one human word, Martian Mono for anything measured or labelled. No fourth face.
 - **Two Archivo widths only.** `wdth 62` for display, `wdth 100` for text.
+- **Self-hosted.** The three faces live in `src/fonts/` (latin and latin-ext, with Google Fonts' unicode ranges) and are declared in `src/index.css`. No page waits on a font origin.
 - **Display sizes belong to their section.** The shared scale (`--t-*`) covers small and mid text only; giant numerals and chapter words are tuned per section and never snapped to it.
 - **Compressed type needs air.** Uppercase `wdth 62` at display size swallows spaces and outlines cross: set `word-spacing` ≈ `.12–.2em` on multi-word display lines, and open tracking (≥ `.01em`) on outlined numerals.
 - **Fractions set like Work's 7/7.** The slash is a small serif italic with even optical space either side; balance it by eye, not by equal margins.
@@ -105,6 +106,8 @@ The site lives in `src/site/`. It was designed and verified on the MagicPath can
 - **Nav · The Slice.** The menu splits the portrait into one strip per chapter; a hovered strip flips to the x-ray face. On phones the strips slide 58% (a portrait sliver stays in every row) and every sliver shows the x-ray, since phones cannot hover.
 - **Intertitle.** One sentence in Instrument Serif italic, words surfacing as it reaches the middle of the screen; second line in `hot`. Used only where neighbours would share a surface, on the opposite surface.
 - **Beyond git graph.** Graph | Commit | Proves table. `main` (paper lane) carries the data-engineering builds as `feat(data):` commits; `beyond` (hot lane) carries one conventional commit per role, with a status stamp: Shipped (paper), Shipping (hot), Learning (hot outline, staged, hollow dashed commit). No invented hashes or dates.
+- **Share card.** `public/og.jpg` (1200×630) is the landed hero, paused: the red field with the Wanderer screened gold behind the cut-out portrait (faded off the text side), the freeze-frame viewfinder round his head, the name in display Archivo, the hero line in Instrument Serif italic, and Martian Mono for the availability line and the address. Nothing important sits in the bottom-left corner, where X lays its domain label over the image, and no text is under 17px, so the card still reads in a 264px iMessage preview.
+- **404.** `404.html` is an ink page in the same three faces: a display headline, one italic line with the red on its second sentence, and mono links back to the page, the work, the résumé and the email.
 - **Contact copy.** Desktop: a hover slate ("Click to copy" → timecode while holding → "Copied ✓") and the outlined host filling like liquid. Touch: a visible "Tap to copy" chip under the address that confirms in place.
 
 ## Do's and Don'ts
