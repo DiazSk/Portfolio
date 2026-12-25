@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { breathe, steady } from "./gpu";
 import { glide } from "./Scroll";
 import type { Fleet } from "./contact/Cars";
 import type { V3 } from "./contact/Plane";
@@ -19,13 +20,15 @@ export const Contact = () => {
   useEffect(() => { const t = setInterval(() => setTime(clock()), 20000); return () => clearInterval(t); }, []);
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches; if (still) setFlat(true);
-    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./contact/City"), import("./contact/Plane")]).then(async ([c, p]) => { const fleet = await c.cars(); if (!gone) begin(c, p, fleet); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 150% 0px" }); io.observe(root.current!);
-    const begin = ({ city }: typeof import("./contact/City"), { cross, sheet, unit }: typeof import("./contact/Plane"), fleet: Fleet) => {
-    const C = city(bg.current!, fleet), G = still || !C ? null : sheet(cv.current!), who = () => team_.current;
+    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./contact/City"), import("./contact/Plane")]).then(async ([c, p]) => { const fleet = await c.cars(); if (!gone) await begin(c, p, fleet); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 150% 0px" }); io.observe(root.current!);
+    const begin = async ({ city }: typeof import("./contact/City"), { cross, sheet, unit }: typeof import("./contact/Plane"), fleet: Fleet) => {
+    /* a phone can take the graphics away from a page in the background: start again on fresh canvases, twice at most */
+    const both = [cv.current, bg.current].filter(c => !!c), lost = () => { if (gone) return; if (life < 2) setLife(life + 1); else setFlat(true); }; if (!still) both.forEach(c => c.addEventListener("webglcontextlost", lost));
+    const C = await city(bg.current!, fleet), G = gone || still || !C ? null : await sheet(cv.current!); if (gone) return; const pace = steady(k => C?.sharp(k)), who = () => team_.current; if (C) await breathe();
     const foot = () => cl((end.current!.offsetTop + mail.current!.offsetTop) / Math.max(1, bg.current!.clientHeight) - .11, .26, .58);
     const names = () => C?.sign(who()); names();
     if (!G || !C) { setFlat(true); if (!C) return; const one = () => { C.size(); names(); C.frame({ fold: 1, fly: 1, t: 4, px: 0, py: 3, f: [1, 0, 0], u: [0, 1, 0], s: .1, base: cl(mail.current!.offsetTop / Math.max(1, bg.current!.clientHeight) - .11, .26, .58) }); }, o = new ResizeObserver(one); o.observe(bg.current!); document.fonts.ready.then(one); stop = () => o.disconnect(); return; }
-    const el = root.current!, s0 = st.current!, gr = grip.current!; let raf = 0, last = 0, t = 0, fold = 0, auto = false, mode: "hold" | "air" | "home" | "rest" = "hold", drawn = true, air = 0, dir = 1, sp = 0, ga = 0 , h0 = 0, A: V3 = [0, 0, 0], held: { x: number; y: number } | null = null, slide = 0, fly = 0, V = 0, D = 0, B0 = 0, track: { x: number; y: number; t: number }[] = [], cls = "";
+    const el = root.current!, s0 = st.current!, gr = grip.current!; let raf = 0, last = 0, drew = 0, t = 0, fold = 0, auto = false, mode: "hold" | "air" | "home" | "rest" = "hold", drawn = true, air = 0, dir = 1, sp = 0, ga = 0 , h0 = 0, A: V3 = [0, 0, 0], held: { x: number; y: number } | null = null, slide = 0, fly = 0, V = 0, D = 0, B0 = 0, track: { x: number; y: number; t: number }[] = [], cls = "";
     const flatF = (): V3 => G.tall ? [0, 1, 0] : [1, 0, 0], P = { p: [0, 0, 0] as V3, f: flatF(), u: [0, 0, 1] as V3, s: 1, high: 0, flap: 0 };
     const HF = unit([.84, .24, .46]), HU = unit(cross(HF, unit(cross([-.10, .80, .60], HF)))); const box = () => s0.getBoundingClientRect();
     const show = (c: string) => { if (c === cls) return; cls = c; el.classList.remove("folding", "ready", "low", "sheet"); c.split(" ").forEach(x => x && el.classList.add(x)); };
@@ -34,7 +37,7 @@ export const Contact = () => {
     const perch = (): V3 => { const b = box(), m = mail.current!, y = end.current!.offsetTop + m.offsetTop; return [G.ar * (G.tall ? .2 : .24), .5 - (y - (G.tall ? 26 : b.height * .055)) / b.height, .05]; };
     const tick = (ms: number) => {
       raf = requestAnimationFrame(tick); let dt = Math.min(.034, (ms - last) / 1000 || .016); last = ms; const r = el.getBoundingClientRect(), vh = innerHeight; if (r.bottom < 0 || r.top > vh) return; t += dt;
-      const p = cl(-r.top / Math.max(1, r.height - s0.clientHeight)), low = p > .7, by = cl(p / .5); if (low && !auto) dt *= 1.7; /* scrolled straight here: they want the address, so the letter hurries */ if (mode !== "hold") fold = Math.min(1, fold + dt * .3);
+      const p = cl(-r.top / Math.max(1, r.height - s0.clientHeight)), low = p > .7, by = cl((p - .06) / .44) /* a little rest first: overshoot by a few pixels and the form is still there to fill in */; if (low && !auto) dt *= 1.7; /* scrolled straight here: they want the address, so the letter hurries */ if (mode !== "hold") fold = Math.min(1, fold + dt * .3);
       if (mode === "rest" && p < .5) { mode = "hold"; auto = false; } if (auto && p < .004 && mode === "rest") auto = false;
       if (fold < .001 && (auto || by > 0) && !drawn) { G.print(page.current!); names(); drawn = true; }
       if (mode === "hold") { const to = auto ? 1 : by, d = to - fold; fold += cl(d, -dt * 1.1, dt * (auto ? .42 : .8)); if (low && fold > .985) send(0, 0); }
@@ -52,7 +55,7 @@ export const Contact = () => {
         P.p = now; P.s += (ps - P.s) * e(3); T = { p: now, f, u: unit([-.10, .80, .60]), s: ps, h: .9 - .72 * sm(h0) }; kr = 10; if (h0 >= 1) mode = "rest"; }
       P.f = unit(mx(P.f, T.f, e(kr))); P.u = unit(cross(P.f, unit(cross(unit(mx(P.u, T.u, e(kr))), P.f)))); P.high += (T.h - P.high) * e(7); P.flap = mode === "air" || mode === "home" ? Math.sin(t * 19) * 2.4 : held ? -4 : Math.sin(t * 2) * 1.2;
       fly = mode === "hold" ? Math.max(0, fly - dt * .7) : mode === "rest" ? Math.min(1, fly + dt * .8) : mode === "air" ? Math.max(fly, Math.min(.62, air / 4.1)) : Math.max(fly, .61 + .39 * cl(h0)); const go2 = fly * fly * (3 - 2 * fly);
-      C.frame({ fold, fly: go2, t, px: P.p[0], py: P.p[1], f: P.f, u: P.u, s: P.s, base: foot() }); G.frame(fold, P); drawn = true;
+      pace(ms - drew); drew = ms; C.frame({ fold, fly: go2, t, px: P.p[0], py: P.p[1], f: P.f, u: P.u, s: P.s, base: foot() }); G.frame(fold, P); drawn = true;
       if (slide > 0) { slide -= dt; if (slide <= 0 && !low) glide.to(scrollY + r.bottom - vh); }
       show(fold < .001 ? "sheet folding" : low && (fly > .72 || mode === "rest") ? "low" : mode === "hold" && fold > .93 ? "ready" : "folding");
     };
@@ -60,9 +63,7 @@ export const Contact = () => {
     const dn = (e: PointerEvent) => { if (mode !== "hold" || fold < .9) return; gr.setPointerCapture(e.pointerId); const q = xy(e); held = q; track = [q]; }, mv = (e: PointerEvent) => { if (!held) return; const q = xy(e); held = q; track.push(q); while (track.length > 2 && q.t - track[0].t > 90) track.shift(); };
     const up = (e: PointerEvent) => { if (!held) return; const q = xy(e), a = track[0], d = Math.max(.016, (q.t - a.t) / 1000), still = q.t - track[track.length - 1].t > 120; send(still ? 0 : (q.x - a.x) / d, still ? 0 : (q.y - a.y) / d); }, no = () => { held = null; }, key = (e: MouseEvent) => { if (e.detail === 0) go.current("throw"); };
     gr.addEventListener("pointerdown", dn); gr.addEventListener("pointermove", mv); gr.addEventListener("pointerup", up); gr.addEventListener("pointercancel", no); gr.addEventListener("click", key);
-    const ro = new ResizeObserver(() => { G.size(); C.size(); G.print(page.current!); }); ro.observe(cv.current!); document.fonts.ready.then(() => { G.print(page.current!); names(); }); raf = requestAnimationFrame(tick); if (early.current) go.current("fold");
-    /* a phone can take the graphics away from a page in the background: start again on fresh canvases, twice at most */
-    const both = [cv.current!, bg.current!], lost = () => { if (life < 2) setLife(life + 1); else setFlat(true); }; both.forEach(c => c.addEventListener("webglcontextlost", lost));
+    const ro = new ResizeObserver(() => { G.size(); C.size(); if (fold) G.print(page.current!); }); ro.observe(cv.current!); document.fonts.ready.then(async () => { names(); await breathe(); if (!gone) G.print(page.current!); }); raf = requestAnimationFrame(tick); if (early.current) go.current("fold");
     stop = () => { both.forEach(c => c.removeEventListener("webglcontextlost", lost)); cancelAnimationFrame(raf); ro.disconnect(); gr.removeEventListener("pointerdown", dn); gr.removeEventListener("pointermove", mv); gr.removeEventListener("pointerup", up); gr.removeEventListener("pointercancel", no); gr.removeEventListener("click", key); };
     };
     return () => { gone = true; io.disconnect(); stop(); };

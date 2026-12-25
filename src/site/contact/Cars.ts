@@ -1,3 +1,4 @@
+import { breathe } from "../gpu";
 import { cross, unit as norm, type V3 } from "./Plane";
 /* THE TRAFFIC. The coupé from Busted, sculpted from rings of points, in three liveries, and the post van. Nose points down -z.
    One buffer; a wheel's points carry the axle they turn on. */
@@ -76,7 +77,6 @@ const van = () => {
   return s;
 };
 /* one model per turn of the event loop, so building them never holds up a scroll */
-const breathe = () => new Promise(r => setTimeout(r, 24));
 export const cars = async () => { const w = wheel().bake(), all: number[][] = []; for (const make of [() => coupe("coupe"), () => coupe("striped"), () => coupe("cab"), van]) { await breathe(); const s = make(); await breathe(); const b = s.bake(), o: number[] = []; for (let i = 0; i < b.length; i += 10) o.push(...b.subarray(i, i + 10), 0); for (const x of [-0.86, 0.86]) for (const z of [-1.42, 1.42]) for (let i = 0; i < w.length; i += 10) o.push(w[i] + x, w[i + 1] + 0.4, w[i + 2] + z, ...w.subarray(i + 3, i + 10), z); all.push(o); } await breathe(); let n = 0; const at = all.map(m => { const r = [n, m.length / 11]; n += m.length / 11; return r; }); const data = new Float32Array(n * 11); all.forEach((m, i) => data.set(m, at[i][0] * 11)); return { data, at }; };
 export type Fleet = Awaited<ReturnType<typeof cars>>;
 /* who is out tonight: model, lane, place in the lane, paint */

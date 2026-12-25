@@ -1,3 +1,4 @@
+import { breathe, compiled } from "../gpu";
 import { FULL, GRAINF, GRAINV, PLATE, SIM, WALL, WALLV } from "./Glsl";
 import { REG } from "./reg";
 
@@ -37,8 +38,8 @@ const glyph = (R: Room, seed: number, cut: boolean): Glyph => {
   /* the counters: paper that cannot reach the edge of the sheet */
   const id = new Int32Array(W * H), st = new Int32Array(W * H); let best = 0, bn = 0, n = 0; const info: number[][] = [];
   if (cut) for (let s = 0; s < W * H; s++) if (!id[s] && px[s * 4] < 128) {
-    n++; let h = 0, k = 0, sx = 0, sy = 0; st[h++] = s; id[s] = n;
-    while (h) { const p = st[--h], X = p % W, Y = (p / W) | 0; k++; sx += X; sy += Y; for (const [o, ok] of [[p - 1, X > 0], [p + 1, X < W - 1], [p - W, Y > 0], [p + W, Y < H - 1]] as [number, boolean][]) if (ok && !id[o] && px[o * 4] < 128) { id[o] = n; st[h++] = o; } }
+    n++; let h = 0, k = 0, sx = 0, sy = 0; st[h++] = s; id[s] = n; const step = (o: number) => { if (!id[o] && px[o * 4] < 128) { id[o] = n; st[h++] = o; } };
+    while (h) { const p = st[--h], X = p % W, Y = (p / W) | 0; k++; sx += X; sy += Y; if (X > 0) step(p - 1); if (X < W - 1) step(p + 1); if (Y > 0) step(p - W); if (Y < H - 1) step(p + W); }
     info[n] = [k, sx / k, sy / k]; if (n > 1 && k > bn) { bn = k; best = n; }
   }
   let area = 0; const spots: number[] = [], r = rng(seed);
@@ -60,16 +61,17 @@ const tablet = () => {
   return new Float32Array(v);
 };
 
-export type Shot = { set: (q: number, hold: number) => void; point: (x: number, y: number, touch: boolean) => void; press: () => void; size: () => void; frame: (dt: number) => void; near: (on: boolean) => void; stop: () => void; ready: () => boolean; marks: () => [number, number] | null };
+export type Shot = { set: (q: number, hold: number) => void; point: (x: number, y: number, touch: boolean) => void; press: () => void; size: () => void; sharp: (k: number) => void; frame: (dt: number) => void; near: (on: boolean) => void; stop: () => void; ready: () => boolean; marks: () => [number, number] | null };
 export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot | null => {
   const gl = cv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
   if (!gl || !gl.getExtension("EXT_color_buffer_float")) return null;
   let dead = false;
   const prog = (vs: string, fs: string, at: string[]) => {
-    const p = gl.createProgram()!; for (const [ty, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as [number, string][]) { const s = gl.createShader(ty)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); }
-    at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const u: Record<string, WebGLUniformLocation> = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i)!.name; u[n] = gl.getUniformLocation(p, n)!; } return { p, u };
+    const p = gl.createProgram()!; for (const [ty, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as [number, string][]) { const s = gl.createShader(ty)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
+    at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); return { p, u: {} as Record<string, WebGLUniformLocation> };
   };
-  const sim = prog(FULL, SIM, ["p"]), plate = prog(FULL, PLATE, ["p"]), wall = prog(WALLV, WALL, ["p"]), grain = prog(GRAINV, GRAINF, ["v0", "n0", "A", "sd"]);
+  const sim = prog(FULL, SIM, ["p"]), plate = prog(FULL, PLATE, ["p"]), wall = prog(WALLV, WALL, ["p"]), grain = prog(GRAINV, GRAINF, ["v0", "n0", "A", "sd"]); let linked = false;
+  void compiled(gl, [sim, plate, wall, grain].map(x => x.p)).then(() => { if (dead || gl.isContextLost()) return; for (const { p, u } of [sim, plate, wall, grain]) for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i)!.name; u[n] = gl.getUniformLocation(p, n)!; } linked = true; });
   const buf = (d: Float32Array) => { const b = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); return b; };
   const quadV = gl.createVertexArray()!; gl.bindVertexArray(quadV); buf(new Float32Array([-1, -1, 3, -1, -1, 3])); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   /* textures */
@@ -87,7 +89,7 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
   const build = async () => {
     for (const [i, R] of ROOMS.entries()) {
       await new Promise(r => setTimeout(r, 60)); if (dead) return;
-      const g = glyph(R, 11 + i, i < 3), t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g.mask); gl.generateMipmap(gl.TEXTURE_2D); par(gl.LINEAR_MIPMAP_LINEAR);
+      const g = glyph(R, 11 + i, i < 3); await breathe(); if (dead) return; const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g.mask); gl.generateMipmap(gl.TEXTURE_2D); par(gl.LINEAR_MIPMAP_LINEAR);
       const b = buf(g.pts); vaos.push(join(b)); G.push({ g, b, t });
     } place();
   };
@@ -96,14 +98,14 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
   /* the liquid */
   const SW = 480, SH = 300, fb = [0, 1].map(() => { const t = gl.createTexture()!, f = gl.createFramebuffer()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SW, SH, 0, gl.RGBA, gl.HALF_FLOAT, null); par(gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; }); let flip = 0;
 
-  let W = 1, H = 1, tall = false, q = 0, hold = 0, t = 0, on = true, grown = 0, sent = false, touchy = false;
+  let W = 1, H = 1, k0 = 1, tall = false, q = 0, hold = 0, t = 0, on = true, grown = 0, sent = false, touchy = false;
   let mx = .5, my = .4, pmx = .5, pmy = .4, moved = 0, lx = -.45, ly = .6, still = 9;
   type Place = { c: V3; s: number; r: number; stop: [number, number]; hole: V3; hr: number }; const pl: Place[] = [];
   const place = () => { /* hang every number so the camera leaves one hole already lined up with the next */
     if (G.length < ROOMS.length) return; pl.length = 0; const vh = 2 * D / FOC, vw = vh * W / H; let X = 0, Y = 0;
     ROOMS.forEach((R, i) => { const g = G[i].g, s = Math.min((tall ? R.mw : R.w) * vw / g.w, (tall ? R.mh : R.h) * vh), c: V3 = [X + (tall ? 0 : R.ax) * vw / 2, Y + (tall ? R.may : R.ay) * vh / 2, -i * GAP]; const hole: V3 = [c[0] + g.hole[0] * s, c[1] + g.hole[1] * s, c[2]]; pl.push({ c, s, r: Math.sqrt(g.area / COUNT) * s * .84, stop: [X, Y], hole, hr: g.hole[2] * s }); X = hole[0]; Y = hole[1]; });
   };
-  const size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const was = tall; W = r.width; H = r.height; tall = W < H; const d = Math.min(devicePixelRatio || 1, tall ? 2 : 1.75, Math.sqrt(4.2e6 / (W * H))); cv.width = Math.round(W * d); cv.height = Math.round(H * d); if (was !== tall || !tx.size) { const s = tall ? SRC.tall : SRC.wide; tex(s[0]); tex(s[1]); } place(); };
+  const size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const was = tall; W = r.width; H = r.height; tall = W < H; const d = Math.min(devicePixelRatio || 1, tall ? 2 : 1.75, Math.sqrt(4.2e6 / (W * H))) * k0; cv.width = Math.round(W * d); cv.height = Math.round(H * d); if (was !== tall || !tx.size) { const s = tall ? SRC.tall : SRC.wide; tex(s[0]); tex(s[1]); } place(); };
   size();
   Promise.all([document.fonts.load('900 extra-condensed 100px Archivo', "0"), document.fonts.load('italic 400 100px "Instrument Serif"', "/")]).catch(() => {}).then(build);
   const bind = (u: number, x: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); };
@@ -120,7 +122,7 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
   const over = () => mix(1.41, 1, ss(.3, .62, hold)); /* the panel that read 41% high, and then did not */
 
   const frame = (dt: number) => {
-    const src = tall ? SRC.tall : SRC.wide; if (!got.has(src[1])) return; if (!sent) { sent = true; o.onReady(); }
+    const src = tall ? SRC.tall : SRC.wide; if (!linked || !got.has(src[1])) return; if (!sent) { sent = true; o.onReady(); }
     t += dt; still += dt; if (!on) return;
     if (q > .02 || t > 2.5) { tex(SRC.l); } if (q > 1.5) { tex(SRC.r); tex(src[2]); }
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
@@ -161,7 +163,7 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
     }
   };
   return {
-    set: (v, h) => { q = v; hold = h; }, size, frame, near: v => { on = v; }, ready: () => sent,
+    set: (v, h) => { q = v; hold = h; }, size, sharp: v => { k0 = v; size(); }, frame, near: v => { on = v; }, ready: () => sent,
     point: (x, y, touch) => { mx = x; my = y; if (!moved && still > .6) { pmx = x; pmy = y; } moved = Math.max(moved, 1); still = 0; touchy = touch; }, press: () => { moved = 3; },
     /* where the 41% stands on screen: the height it read, and the height it was */
     marks: () => { if (!pl.length || Math.abs(q - 4) > .02) return null; const P = pl[2], y = (k: number) => .5 - (P.c[1] + (-.5 + k) * P.s - P.stop[1]) * FOC / D / 2; return [y(1.41), y(1)]; },

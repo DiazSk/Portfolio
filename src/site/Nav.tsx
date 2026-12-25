@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
+import { Still } from "./Darkroom";
 import "./Nav.css";
 const EMAIL = "zaid07sk@gmail.com";
 /* em: rough width of the word in em at wdth 70, used only to size it to fit the gap */
@@ -86,11 +87,11 @@ export const Nav = ({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) => 
   const rowTop = (s: HTMLElement) => s.closest<HTMLElement>(".na-row")!.getBoundingClientRect().top - ov.current!.getBoundingClientRect().top;
   /* each strip carries its own copy of the portrait, offset so together they reassemble the picture */
   const fill = () => {
-    const pic = heroRef.current?.querySelector<HTMLElement>(".hm-still"), o = ov.current;
-    if (!pic || !o) return;
+    const o = ov.current;
+    if (!o) return;
+    const pic = heroRef.current?.querySelector<HTMLElement>(".hm-stage .hm-still") ?? o; /* same size as the hero's, or the whole screen while it has none */
     o.querySelectorAll<HTMLElement>(".na-snap").forEach(s => {
       s.style.cssText = `width:${pic.clientWidth}px;height:${pic.clientHeight}px;top:${-rowTop(s).toFixed(2)}px`;
-      s.replaceChildren(pic.cloneNode(true));
     });
   };
   /* the strips are windows onto one fixed picture: re-pin each copy to its row every frame, so rows can grow on hover without the picture drifting */
@@ -109,7 +110,7 @@ export const Nav = ({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) => 
     r = requestAnimationFrame(pin);
     return () => cancelAnimationFrame(r);
   }, [phase]);
-  /* layout effect: the copies exist before the overlay's first paint, so opening never flashes an empty frame */
+  /* layout effect: the copies are sized before the overlay's first paint, so opening never flashes an empty frame */
   useLayoutEffect(() => {
     if (phase !== "open") return;
     fill();
@@ -243,7 +244,7 @@ export const Nav = ({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) => 
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M11 5V2H2v9h3" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
           <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
         </button>}
-        <div className="na-pic" aria-hidden="true"><div className="na-snap" /></div>
+        <div className="na-pic" aria-hidden="true"><div className="na-snap"><Still /></div></div>
       </div>)}
     </div>}
     <nav className={`na-bar${shown ? "" : " na-hide"}${solid ? " na-solid" : ""}`} aria-label="Primary">

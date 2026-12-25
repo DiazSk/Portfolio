@@ -26,14 +26,14 @@ void main(){ vec2 u=gl_FragCoord.xy*uPx; vec3 c=texture(uC,u).rgb; float gr=uK.z
   if(gr>0.){ vec3 q=max(c*uTint,0.); q*=1.-uK.w*smoothstep(.40,1.15,edge)*1.3; float l=dot(q,vec3(.2126,.7152,.0722)); q=mix(q,vec3(l),.10+.35*smoothstep(1.2,8.,l)); q*=.72; q=(q*(2.51*q+.03))/(q*(2.43*q+.59)+.14); q=pow(clamp(q,0.,1.),vec3(1./2.2)); q=mix(q,q*q*(3.-2.*q),.10); float w=dot(q,vec3(.3,.59,.11)); q+=mix(vec3(-.004,.002,.008),vec3(.010,.004,-.008),w); q+=(j-.5)*.010+(fract(sin(dot(gl_FragCoord.xy+uT*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.020; c=mix(c,q,gr); }
   o=vec4(c+(j-.5)/255.,1.); }`;
 export const film = (gl: WebGL2RenderingContext, quad: WebGLVertexArrayObject, phone: boolean) => {
-  const deep = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float"), { prog, check } = compiler(gl), ao = prog(FULL, AO), soft = prog(FULL, SOFT), down = prog(FULL, DOWN), up = prog(FULL, UP), last = prog(FULL, LAST), U = 8, LV = phone ? 5 : 6;
+  const deep = !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float"), { prog, check, all } = compiler(gl), ao = prog(FULL, AO), soft = prog(FULL, SOFT), down = prog(FULL, DOWN), up = prog(FULL, UP), last = prog(FULL, LAST), U = 8, LV = phone ? 5 : 6;
   type T = { t: WebGLTexture; f: WebGLFramebuffer; w: number; h: number }; let made: T[] = [], rb: WebGLRenderbuffer[] = [], W = 1, H = 1, ms: WebGLFramebuffer, main: T, dep: WebGLTexture, a1: T, a2: T, half: T, lv: T[] = [];
   const tex = (w: number, h: number, fmt: number, near = false) => { const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + U); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, w, h); const k = near ? gl.NEAREST : gl.LINEAR; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, k); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, k); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const target = (w: number, h: number, fmt: number): T => { w = Math.max(1, w | 0); h = Math.max(1, h | 0); const t = tex(w, h, fmt), f = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); const o = { t, f, w, h }; made.push(o); return o; };
   const bind = (u: number, t: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
   const to = (t: T | null) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.f : null); gl.viewport(0, 0, t ? t.w : W, t ? t.h : H); }, go = () => { gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   return {
-    check,
+    check, all,
     size(w: number, h: number) {
       if (w === W && h === H) return; W = w; H = h; for (const m of made) { gl.deleteTexture(m.t); gl.deleteFramebuffer(m.f); } if (dep) gl.deleteTexture(dep); if (ms) gl.deleteFramebuffer(ms); rb.forEach(r => gl.deleteRenderbuffer(r)); made = []; rb = [];
       const C = deep ? gl.RGBA16F : gl.RGBA8, B = deep && gl.getExtension("EXT_color_buffer_float") ? gl.R11F_G11F_B10F : C, S = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Nav } from "./Nav";
 import { shoot, STOPS } from "./darkroom/Shot";
 import { steps } from "./darkroom/Steps";
+import { steady } from "./gpu";
 import "./Darkroom.css";
 
 /* THE DARKROOM: the hero and 01 Measured as one shot of seven stops. The portrait develops in the tray, the camera falls through a
@@ -22,6 +23,9 @@ const NAMES = ["Portrait", "The line", ...CLAIMS.map(c => c.n), "Lights on"];
 const MEASURED = 2, END = STOPS - 1; /* the first number's stop, and the last stop */
 const Line = ({ s }: { s: string }) => <>{s.split(/(\*[^*]+\*)/).map((p, k) => p.startsWith("*") ? <em key={k}>{p.slice(1, -1)}</em> : p)}</>;
 
+/* the menu cuts its strips from this too, so it must not wait for the canvas: that never draws while it is off screen */
+export const Still = () => <picture className="hm-still"><source media="(max-aspect-ratio: 1/1)" srcSet={TRAY_TALL} /><img src={TRAY} alt="Zaid Shaikh's portrait in a darkroom tray, under red light" /></picture>;
+
 export const Darkroom = () => {
   const root = useRef<HTMLElement>(null), cv = useRef<HTMLCanvasElement>(null), over = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), go = useRef((_: number) => {});
   const [at, setAt] = useState(0), [ready, setReady] = useState(false), [flat, setFlat] = useState(false), [life, setLife] = useState(0);
@@ -29,10 +33,10 @@ export const Darkroom = () => {
     const el = root.current!, canvas = cv.current!, st0 = stage.current!, shot = matchMedia("(prefers-reduced-motion: reduce)").matches ? null : shoot(canvas, { onReady: () => setReady(true) });
     if (!shot) { setFlat(true); return; }
     const st = steps(el, st0, END); go.current = st.go;
-    let raf = 0, last = 0, q = 0, h = 0, seen = 0;
+    let raf = 0, last = 0, q = 0, h = 0, seen = 0; const pace = steady(shot.sharp);
     const tick = (ms: number) => {
-      raf = requestAnimationFrame(tick); const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms;
-      const r = el.getBoundingClientRect(), on = r.bottom > 0 && r.top < innerHeight; shot.near(on); q = st.tick(dt); if (!on) return;
+      raf = requestAnimationFrame(tick); const gap = ms - last, dt = Math.min(.05, gap / 1000 || .016); last = ms;
+      const r = el.getBoundingClientRect(), on = r.bottom > 0 && r.top < innerHeight; shot.near(on); q = st.tick(dt); if (!on) return; if (shot.ready()) pace(gap);
       const near = Math.round(q), off = Math.abs(q - near); h = q > 4.02 ? 1 : q < 3.98 ? 0 : Math.min(1, h + dt * .55);
       shot.set(q, h); shot.frame(dt);
       st0.style.setProperty("--k", String(1 - Math.min(1, Math.max(0, off - .015) / .16))); st0.style.setProperty("--q", q.toFixed(3));
@@ -54,8 +58,8 @@ export const Darkroom = () => {
     {!flat && <span id="proof" className="hm-anchor" style={{ "--i": MEASURED } as CSSProperties} />}
     <div ref={stage} className={`hm-stage ${tone}${at === END ? " end" : ""}`}>
       {!flat && <canvas key={life} ref={cv} aria-hidden="true" />}
-      {/* drawn by the canvas; this copy is what the menu cuts into strips, and what stands here when there is no canvas */}
-      {(flat || ready) && <picture className="hm-still"><source media="(max-aspect-ratio: 1/1)" srcSet={TRAY_TALL} /><img src={TRAY} alt="Zaid Shaikh's portrait in a darkroom tray, under red light" /></picture>}
+      {/* drawn by the canvas; this copy stands here when there is no canvas */}
+      {(flat || ready) && <Still />}
       <header className="hm-top"><span className={at >= MEASURED && at < END ? "on" : ""}><b>01</b> Measured</span>
         <nav aria-label="Stops">{NAMES.map((n, i) => <button key={n} type="button" aria-label={n} aria-current={at === i} style={{ "--i": i } as CSSProperties} onClick={() => go.current(i)}><i /></button>)}</nav></header>
       <div className={`hm-b hm-name${is(0)}`}><h1>Zaid Shaikh</h1><p>Data engineer<br />Seattle</p></div>

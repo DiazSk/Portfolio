@@ -82,7 +82,7 @@ export const Stack = () => {
                 <li key={x.name}>
                   <button type="button" className={`kt-t${lit.includes(x.name) ? " lit" : ""}`} aria-pressed={pick?.id === x.name} onClick={() => toggle("tool", x.name)} style={{ "--j": Math.max(0, lit.indexOf(x.name)) } as CSSProperties}>
                     <span className={`kt-stk ${SHAPE[(i * 2 + j) % 6]} b${Math.min(3, x.used.length)}${(i + j) % 2 ? " ink" : ""}`} style={{ "--r": `${[-7, 5, -3, 8][j]}deg`, zIndex: ORDER.indexOf(x.name) } as CSSProperties} aria-hidden="true">
-                      <span /><span>{x.logos.length ? x.logos.map(s => <img key={s} src={s} alt="" draggable={false} />) : <b>{x.sym}</b>}</span>
+                      <span /><span>{x.logos.length ? x.logos.map(s => <img key={s} src={s} alt="" draggable={false} loading="lazy" decoding="async" />) : <b>{x.sym}</b>}</span>
                     </span>
                     <span className="kt-name">{x.name}</span>
                   </button>

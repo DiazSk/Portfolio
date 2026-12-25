@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { steady } from "./gpu";
 import { glide } from "./Scroll";
 import type { Row } from "./beyond/Dominoes";
 import "./Beyond.css";
@@ -50,15 +51,18 @@ export const Beyond = () => {
   useEffect(() => { if (!flat) return; let n = 0, t0 = 0, raf = requestAnimationFrame(function f(t) { t0 ||= t; if (t - t0 > 900) { setHz(String(Math.round(n * 1000 / (t - t0)))); return; } n++; raf = requestAnimationFrame(f); }); return () => cancelAnimationFrame(raf); }, [flat]);
   useEffect(() => {
     const el = root.current!, s0 = st.current!; if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setFlat(true); return; }
-    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./beyond/Desert"), import("./beyond/Dominoes")]).then(([d, o]) => { if (!gone) begin(d, o); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 150% 0px" }); io.observe(el);
-    const begin = ({ AT, DAY, desert }: typeof import("./beyond/Desert"), { row }: typeof import("./beyond/Dominoes")) => {
-    const canvas = cv.current!, D = desert(canvas, MAIN, ROLES.map((r, i) => i === 3 ? "–" : r.n), () => setReady(true)); if (!D) { setFlat(true); return; }
-    let raf = 0, last = 0, q = 0, seen = -1, mx = 0, my = 0, ex = 0, ey = 0, t = 0, n = 0, t0 = 0, slow = 0, told = "", lo = -.9, bs = 0, gs = 0, push = 0, drag = 0, grip = false, set: Row | null = null, was = false, F = 0, day = 0, light = false; const hist: number[] = [];
+    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./beyond/Desert"), import("./beyond/Dominoes")]).then(async ([d, o]) => { if (!gone) await begin(d, o); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 150% 0px" }); io.observe(el);
+    const begin = async ({ AT, DAY, desert }: typeof import("./beyond/Desert"), { row }: typeof import("./beyond/Dominoes")) => {
+    const canvas = cv.current!;
+    /* a phone can take the graphics away from a page in the background: start again on a fresh canvas, twice at most */
+    const lost = () => { if (gone) return; if (life < 2) { setReady(false); setLife(life + 1); } else setFlat(true); }; canvas.addEventListener("webglcontextlost", lost);
+    const D = await desert(canvas, MAIN, ROLES.map((r, i) => i === 3 ? "–" : r.n), () => setReady(true)); if (gone) { D?.stop(); return; } if (!D) { setFlat(true); return; } const pace = steady(D.sharp);
+    let raf = 0, last = 0, q = 0, seen = -1, mx = 0, my = 0, ex = 0, ey = 0, t = 0, n = 0, t0 = 0, told = "", lo = -.9, bs = 0, gs = 0, push = 0, drag = 0, grip = false, set: Row | null = null, was = false, F = 0, day = 0, light = false; const hist: number[] = [];
     const key = (i: number, tall: boolean) => { /* camera at each stop: in the pipe, at its mouth, then one per number */
       if (i === 0) return { p: [0, 1.42, 33], y: 0, x: 0, f: .62 }; if (i === 1) return { p: [0, 1.5, 7.5], y: 0, x: 0, f: .62 };
       const a = AT[i - 2], up = i === 2 ? (tall ? 2.1 : 1.85) : .62; return tall ? { p: [a[0] - .25, up, a[1] + 17], y: 0, x: .035, f: .5 } : { p: [a[0] - 2.75, up, a[1] + 11.2], y: 0, x: .035, f: .5 }; };
     const tick = (ms: number) => {
-      raf = requestAnimationFrame(tick); const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { t0 = 0; return; } t += dt;
+      raf = requestAnimationFrame(tick); const gap = ms - last, dt = Math.min(.05, gap / 1000 || .016); last = ms; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { t0 = 0; return; } t += dt; pace(gap);
       const to = cl(-r.top / (r.height - innerHeight)) * (STOPS - 1); q += (to - q) * (1 - Math.exp(-dt * (glide.smooth ? 22 : 7))); if (Math.abs(to - q) < 1e-4) q = to;
       const tall = r.width < 761, i = Math.min(STOPS - 2, Math.floor(q)), f = q - i, e = i < 1 ? f : sm((f - .13) / .74), a = key(i, tall), b = key(i + 1, tall), k = 1 - Math.exp(-dt * 4), pq = cl(q - 2, 0, 3), pi = Math.min(2, Math.floor(pq)), pe = sm((pq - pi - .28) / .44); ex += (mx - ex) * k; ey += (my - ey) * k;
       const L = (x: number, y: number) => x + (y - x) * e; let z = L(a.p[2], b.p[2]); const x = i > 1 ? a.p[0] + (b.p[0] - a.p[0]) * sm((e - .38) / .62) : i === 1 ? (b.p[0] - a.p[0]) * sm((e - .5) / .5) : 0; const bump = i > 1 ? Math.sin(e * Math.PI) : 0; z += 0;
@@ -69,13 +73,11 @@ export const Beyond = () => {
       if (!set || was !== tall) { was = tall; set = row(PATH.map(([x, z]) => [AT[0][0] + x * (tall ? .42 : 1) + (tall ? .1 : 0), AT[0][1] + (tall ? 1 + (z - 1) * 1.15 : z)])); } if (q > 1.7 && q < 2.9) { set.push(); set.run(dt); } else if (q < 1.45 || q > 3) set.reset(); if (q > 3.7 && q < 4.6) F += dt * 27; else if (q < 3.4 || q > 5) F = q > 4.6 ? 90 : 0;
       D.frame({ sr: R, boat: tall ? [-1.55, 5.6] : [-4.1, 3.4], sk: [0, 1, 2, 3].map(j => j ? 5.5 * (1 - sm((q - j - 1.34) / .5)) : 0).concat(0, 1.9 * (1 - sm((q - 2.5) / .36))), day: C, sun: [az, elev], row: q < 2.9 ? set : null, me: tall ? [-2.35, 1.9] : [-5.4, 1.5], ray: C.slice(30, 33).map(v => v * (q < 1.2 ? .9 : .8)), wet: sm((q - 2.42) / .42) * (1 - sm((q - 3.25) / .4)), F: Math.min(F, 90), lum: .25 + .75 * sm(q), p: [x + ex * .22, L(a.p[1], b.p[1]) + bump * .35 + Math.sin(t * .5) * .012, z], look: [(grip ? 0 : -ex * .05) - (i > 1 ? Math.sin(e * Math.PI * 2) * .05 : 0), L(a.x, b.x) - ey * .025], fov: L(a.f, b.f), shift: tall && q > 1 ? .5 * sm(q - 1) : 0, t, who: Math.max(0, Math.min(3, Math.round(q - 1.6))) });
       const near = Math.round(q), off = Math.abs(q - near); s0.style.setProperty("--k", String(1 - cl((off - .16) / .16))); if (near !== seen) { seen = near; setAt(near); }
-      n++; if (!t0) { t0 = ms; n = 0; } else if (ms - t0 > 500) { const v = n * 1000 / (ms - t0); t0 = ms; n = 0; hist.push(v); if (hist.length > 6) hist.shift(); if (v < 45 && hist.length > 2) { if (++slow > 1) { slow = 0; D.softer(); } } else slow = 0; const s = String(Math.round([...hist].sort((a, b) => a - b)[hist.length >> 1])); if ((q < 4.3 || !told) && s !== told && hist.length > 4) { told = s; D.cell(3, s); } }
+      n++; if (!t0) { t0 = ms; n = 0; } else if (ms - t0 > 500) { const v = n * 1000 / (ms - t0); t0 = ms; n = 0; hist.push(v); if (hist.length > 6) hist.shift(); const s = String(Math.round([...hist].sort((a, b) => a - b)[hist.length >> 1])); if ((q < 4.3 || !told) && s !== told && hist.length > 4) { told = s; D.cell(3, s); } }
     };
     raf = requestAnimationFrame(tick); const mv = (e: PointerEvent) => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }; s0.addEventListener("pointermove", mv);
     let gx = 0; const dn = (e: PointerEvent) => { if (e.button || q < 1.6 || (e.target as HTMLElement).closest("a,button")) return; grip = true; gs = Math.round(q); gx = e.clientX; s0.classList.add("grab"); }, dr = (e: PointerEvent) => { if (!grip) return; drag = cl(drag + (e.clientX - gx) * 1.05 / innerHeight, lo - bs, .95 - bs); gx = e.clientX; }, up = () => { grip = false; s0.classList.remove("grab"); }; s0.addEventListener("pointerdown", dn); addEventListener("pointermove", dr); addEventListener("pointerup", up); addEventListener("pointercancel", up);
     const kd = (e: KeyboardEvent) => { if (q < 1.6 || document.activeElement !== hint.current || e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); gs = Math.round(q); drag = cl(drag + (e.key === "ArrowLeft" ? -.12 : .12), lo - bs, .95 - bs); hint.current?.setAttribute("aria-valuenow", String(Math.round((bs + drag) * 57))); }; addEventListener("keydown", kd); const ro = new ResizeObserver(D.size); ro.observe(canvas);
-    /* a phone can take the graphics away from a page in the background: start again on a fresh canvas, twice at most */
-    const lost = () => { if (life < 2) { setReady(false); setLife(life + 1); } else setFlat(true); }; canvas.addEventListener("webglcontextlost", lost);
     stop = () => { canvas.removeEventListener("webglcontextlost", lost); cancelAnimationFrame(raf); ro.disconnect(); s0.removeEventListener("pointermove", mv); s0.removeEventListener("pointerdown", dn); removeEventListener("pointermove", dr); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); removeEventListener("keydown", kd); D.stop(); };
     };
     return () => { gone = true; io.disconnect(); stop(); };

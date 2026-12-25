@@ -1,3 +1,4 @@
+import { steady } from "../gpu";
 /* Small 3D kit shared by the games: a little algebra, a compiler, soft-edged boxes, sculpted meshes and smoke. Plain WebGL2, no library. */
 export type V3 = [number, number, number];
 export type M = Float32Array;
@@ -63,13 +64,13 @@ export const compiler = (gl: WebGL2RenderingContext) => {
   };
   /* asked for only once everything is on its way, so the driver can build the lot side by side */
   const check = () => { for (const { p, s } of all) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(s.map(h => gl.getShaderInfoLog(h)).join("\n") || gl.getProgramInfoLog(p) || "link"); };
-  return { prog, check };
+  return { prog, check, all: () => all.map(x => x.p) };
 };
 export type Prog = ReturnType<ReturnType<typeof compiler>["prog"]>;
 
 export const kit = (cv: HTMLCanvasElement) => {
   const gl = cv.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }); if (!gl) return null;
-  const { prog, check } = compiler(gl);
+  const { prog, check, all } = compiler(gl);
   const vao = (f: () => void) => { const v = gl.createVertexArray()!; gl.bindVertexArray(v); f(); gl.bindVertexArray(null); return v; };
   const buf = (d: Float32Array, use: number = gl.STATIC_DRAW) => { const b = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, use); return b; };
   const attr = (l: number, n: number, st: number, o: number, div = 0) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, st, o); if (div) gl.vertexAttribDivisor(l, div); };
@@ -105,7 +106,7 @@ void main(){ float s=sin(aB.y),c=cos(aB.y); vec2 q=mat2(c,s,-s,c)*aQ; vec3 w=aA.
       },
     };
   };
-  return { gl, prog, check, vao, buf, attr, quad, printer, mesh, round, smoke, tri(v = quad) { gl.bindVertexArray(v); gl.drawArrays(gl.TRIANGLES, 0, 3); }, sky() { gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS); } };
+  return { gl, prog, check, all, vao, buf, attr, quad, printer, mesh, round, smoke, tri(v = quad) { gl.bindVertexArray(v); gl.drawArrays(gl.TRIANGLES, 0, 3); }, sky() { gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS); } };
 };
 export type Kit = NonNullable<ReturnType<typeof kit>>;
 /* uBev is the radius of every edge, in metres; below zero the shape is a sculpted mesh and is left alone */
@@ -119,9 +120,10 @@ export const SKY_VS = `layout(location=0) in vec2 aQ; out vec2 vQ; void main(){ 
 
 /* the frame loop: steady time steps, and a slow machine gets fewer pixels, never fewer frames */
 export const pace = (cv: HTMLCanvasElement, stage: HTMLElement, step: (dt: number) => void, draw: () => void, sized: (w: number, h: number) => void) => {
-  const phone = matchMedia("(max-width: 760px)").matches; let res = Math.min(phone ? 1.35 : 1.5, devicePixelRatio || 1), raf = 0, last = 0, slow = 0, n = 0;
-  const s = { W: 1, H: 1, phone, res: () => res, run() { if (!raf) { last = slow = n = 0; raf = requestAnimationFrame(tick); } }, halt() { cancelAnimationFrame(raf); raf = 0; }, running: () => !!raf, end() { s.halt(); ro.disconnect(); }, peek(t: number) { s.halt(); for (let k = 0; k < t; k += 1 / 60) step(1 / 60); draw(); } };
-  const size = () => { const w = stage.clientWidth, h = stage.clientHeight; s.W = w || 1; s.H = h || 1; cv.width = Math.max(1, Math.round(w * res)); cv.height = Math.max(1, Math.round(h * res)); sized(cv.width, cv.height); };
-  const tick = (now: number) => { raf = requestAnimationFrame(tick); const d = last ? now - last : 16; last = now; step(Math.min(0.05, d / 1000)); draw(); if (d < 200) { slow += d; if (++n === 24) { if (slow / 24 > 20 && res > 0.7) { res *= 0.8; size(); } slow = n = 0; } } };
+  const phone = matchMedia("(max-width: 760px)").matches; const full = Math.min(phone ? 1.35 : 1.5, devicePixelRatio || 1); let raf = 0, last = 0, sharp = 1;
+  const s = { W: 1, H: 1, phone, res: () => full * sharp, run() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }, halt() { cancelAnimationFrame(raf); raf = 0; }, running: () => !!raf, end() { s.halt(); ro.disconnect(); }, peek(t: number) { s.halt(); for (let k = 0; k < t; k += 1 / 60) step(1 / 60); draw(); } };
+  const size = () => { const w = stage.clientWidth, h = stage.clientHeight; s.W = w || 1; s.H = h || 1; cv.width = Math.max(1, Math.round(w * full * sharp)); cv.height = Math.max(1, Math.round(h * full * sharp)); sized(cv.width, cv.height); };
+  const watch = steady(k => { sharp = k; size(); draw(); });
+  const tick = (now: number) => { raf = requestAnimationFrame(tick); const d = last ? now - last : 16; last = now; step(Math.min(0.05, d / 1000)); draw(); watch(d); };
   const ro = new ResizeObserver(() => { if (stage.clientWidth === s.W && stage.clientHeight === s.H) return; size(); if (!raf) draw(); }); ro.observe(stage); size(); return s;
 };

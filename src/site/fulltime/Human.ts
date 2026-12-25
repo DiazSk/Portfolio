@@ -1,3 +1,4 @@
+import { breathe } from "../gpu";
 import { BODY, MOVE } from "./Body";
 import { cross, norm, type M, type V3 } from "./Kit3D";
 import type { Studio } from "./Studio";
@@ -25,7 +26,7 @@ export type Crew = Awaited<ReturnType<typeof crew>>;
 
 export type Pack = { body: string; move: string; kitN: string; skins: string[]; bumps: string[]; cards: string[] };
 
-export const crew = async (G: Studio, max: number, pk: Pack) => {
+export const crew = async (G: Studio, max: number, pk: Pack, turn: () => Promise<void>) => {
   const [bb, mb] = await Promise.all([unzip(pk.body), unzip(pk.move)]), { gl, K } = G, { h } = open(bb), hn = new DataView(bb).getUint32(0, true); let at = 4 + hn + ((4 - (hn % 4)) % 4);
   const par: number[] = h.par, FB = h.names.length, J: V3[][] = h.men.map((m: { j: number[] }) => Array.from({ length: FB }, (_, i) => [m.j[i * 3], m.j[i * 3 + 1], m.j[i * 3 + 2]] as V3));
   /* every piece: places, texture places, normals, triangles, then which bones hold each point and how firmly */
@@ -38,9 +39,9 @@ export const crew = async (G: Studio, max: number, pk: Pack) => {
     for (let i = 0; i < n; i++) { v.set([P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2]], i * 12); const t = norm([T[i * 3] || 1e-6, T[i * 3 + 1], T[i * 3 + 2]]); v.set([...t, S[i] < 0 ? -1 : 1, U[i * 2], U[i * 2 + 1]], i * 12 + 6); }
     const vao = K.vao(() => { K.buf(v); K.attr(0, 3, 48, 0); K.attr(1, 3, 48, 12); K.attr(4, 4, 48, 24); K.attr(5, 2, 48, 40); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, sk, gl.STATIC_DRAW); gl.enableVertexAttribArray(2); gl.vertexAttribIPointer(2, 4, gl.UNSIGNED_BYTE, 8, 0); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 8, 4); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); });
     return { ...p, vao, c: ix.length };
-  }, parts = (h.parts as { n: number; t: number; k: number; l: number }[]).map(part);
+  }, parts: ReturnType<typeof part>[] = []; for (const p of h.parts as { n: number; t: number; k: number; l: number }[]) { await breathe(); parts.push(part(p)); } await breathe();
   /* the photographs. alpha says what a point is made of, so it has to arrive unmultiplied */
-  const CU = 8, BU = 9, aniso = gl.getExtension("EXT_texture_filter_anisotropic"), pics = new Map<string, WebGLTexture>(), load = async (src: string) => { const b = await createImageBitmap(await (await fetch(src)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }), t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + CU); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); b.close(); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); pics.set(src, t); };
+  const CU = 8, BU = 9, aniso = gl.getExtension("EXT_texture_filter_anisotropic"), pics = new Map<string, WebGLTexture>(), load = async (src: string) => { const b = await createImageBitmap(await (await fetch(src)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" }); await turn(); const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + CU); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); b.close(); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); pics.set(src, t); };
   const need = async (list: string[]) => { await Promise.all([...new Set(list)].filter(s => s && !pics.has(s)).map(load)); };
   /* the recordings */
   const mh = new DataView(mb).getUint32(0, true), clips: Record<string, Clip> = {}; { let a = 4 + mh; for (const c of JSON.parse(new TextDecoder().decode(new Uint8Array(mb, 4, mh)))) { const w = 3 + NB * 4, r = new Uint16Array(mb.slice(a, a + c.n * w * 2)), d = new Float32Array(c.n * w); a += c.n * w * 2; for (let k = 0; k < w; k++) { let v = 0; for (let f = 0; f < c.n; f++) { v += un(r[k * c.n + f]); d[f * w + k] = v / (k < 3 ? 2000 : 4095); } } clips[c.name] = { ...c, d }; } }

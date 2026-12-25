@@ -1,5 +1,6 @@
 /* Every sound is made on the spot from noise, tones and a few small loops worked out in code: nothing to download, nothing that belongs to anybody.
    One desk for both games: dry and room, left and right, a limiter at the end, and it goes quiet when the tab is out of sight. */
+import { breathe } from "../gpu";
 export type Put = { pan?: number; wet?: number; wait?: number; rise?: number };
 type Loop = { s: AudioBufferSourceNode; f: BiquadFilterNode; g: GainNode; p: StereoPannerNode };
 const TAU = Math.PI * 2;
@@ -13,7 +14,7 @@ export const sounds = (make: () => BaseAudioContext = () => new AudioContext({ l
     try {
       c = make(); out = c.createGain(); out.gain.value = on ? 0.9 : 0; const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 8; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.14;
       bus = c.createGain(); bus.gain.value = 0.62; tune = c.createGain(); tune.gain.value = 0.5; tune.connect(bus); bed = c.createGain(); bed.connect(bus); const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 28; bus.connect(hp).connect(lim).connect(out).connect(c.destination);
-      room = c.createGain(); const cv = c.createConvolver(); cv.buffer = store(1.7, (d, k, sr) => { let y = 0; for (let j = 0; j < d.length; j++) { const t = j / sr, a = 0.12 + 0.6 * Math.exp(-t * 5); y += ((Math.random() * 2 - 1) - y) * a; d[j] = y * Math.exp(-t * 3.6) * (t < 0.012 + k * 0.004 ? 0 : 1); } }, 2); room.connect(cv).connect(bus);
+      room = c.createGain(); const cv = c.createConvolver(); const mine = c; void breathe().then(breathe).then(() => { if (c === mine) cv.buffer = store(1.7, (d, k, sr) => { let y = 0; for (let j = 0; j < d.length; j++) { const t = j / sr, a = 0.12 + 0.6 * Math.exp(-t * 5); y += ((Math.random() * 2 - 1) - y) * a; d[j] = y * Math.exp(-t * 3.6) * (t < 0.012 + k * 0.004 ? 0 : 1); } }, 2); }); room.connect(cv).connect(bus);
       hiss = store(2, d => { for (let j = 0; j < d.length; j++) d[j] = Math.random() * 2 - 1; }); if ("close" in c) document.addEventListener("visibilitychange", hide); return true;
     } catch { c = null; return false; }
   };
@@ -21,7 +22,9 @@ export const sounds = (make: () => BaseAudioContext = () => new AudioContext({ l
   const seat = (n: AudioNode, o: Put, to: AudioNode = bus) => { let e: AudioNode = n; if (o.pan) { const p = c!.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); n.connect(p); e = p; } e.connect(to); if (o.wet) { const w = c!.createGain(); w.gain.value = o.wet; e.connect(w).connect(room); } };
   const env = (vol: number, len: number, o: Put, t: number) => { const g = c!.createGain(), r = o.rise ?? 0.003; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + r); g.gain.exponentialRampToValueAtTime(0.0001, t + r + len); return g; };
   const me = {
-    /* opening the sound card takes a moment, so it is opened early and stays asleep until a click */
+    /* The first time a page opens the sound card the browser stops for about 150 ms. Loading a silent clip wakes the card without stopping anything,
+       so: warm it while the ground is being built, open it a little later, and let it sleep until a click */
+    warm() { new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=").load(); },
     start: () => go(), prime: () => go(false), ready: () => !!c, now: () => (c ? c.currentTime : 0),
     mute(m: boolean) { on = !m; if (c) out.gain.setTargetAtTime(on ? 0.9 : 0, c.currentTime, 0.04); },
     puff(hz: number, len: number, vol: number, to = hz, q = 0.8, type: BiquadFilterType = "bandpass", o: Put = {}, dest?: AudioNode) { if (!c) return; const t = c.currentTime + (o.wait ?? 0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = env(vol, len, o, t), end = t + (o.rise ?? 0.003) + len; s.buffer = hiss; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(hz, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, to), end); s.connect(f).connect(g); seat(g, o, dest); s.start(t, Math.random() * 1.9); s.stop(end + 0.02); },

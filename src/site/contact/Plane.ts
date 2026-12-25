@@ -1,3 +1,4 @@
+import { breathe, compiled } from "../gpu";
 /* THE SHEET. One rectangle the size of the screen, cut along the eight creases of a paper dart. Every crease runs from the nose, so the
    whole plane is a fan: four folds, each a rotation about one ray. Raw WebGL2, about two thousand points. */
 const D = Math.PI / 180, W0 = 6, RAYS = [0, W0, 22.5, 45 - W0, 45, 45 + W0, 67.5, 90 - W0, 90], NA = 6, NR = 16, CAM = 3.2;
@@ -9,10 +10,10 @@ const FS = `${HD}in vec3 P,U;out vec4 o;uniform sampler2D ink;uniform float fold
 void main(){vec3 n=normalize(cross(dFdx(P),dFdy(P)));if(n.z<0.)n=-n;float d=dot(n,L),s=1.+.62*(d-L.z)*(d>L.z?.35:1.);vec3 c;float cr=smoothstep(1.-fwidth(U.z)*2.2,1.,U.z)*fold;
   if(gl_FrontFacing){c=texture(ink,U.xy).rgb*s;c*=1.-.13*cr;}else{float g=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),14.);c=vec3(.040,.039,.037)*(1.+s)+vec3(.13,.115,.10)*g*fold+.07*cr;}o=vec4(c,1.);}`;
 const SV = `${HD}${PROJ}layout(location=0) in vec3 a;uniform vec3 off;void main(){vec4 q=pj(a);q.xy+=off.xy*vec2(2./ar,2.);q.z=off.z;gl_Position=q;}`, SF = `${HD}out vec4 o;uniform float k;void main(){o=vec4(0.,0.,0.,k);}`;
-export const sheet = (cv: HTMLCanvasElement) => {
-  const gl = cv.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return null;
-  const prog = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as [number, string][]) { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); return { p, u: (n: string) => gl.getUniformLocation(p, n) }; };
-  const A = prog(VS, FS), B = prog(SV, SF), vao = gl.createVertexArray()!; gl.bindVertexArray(vao); const vb = gl.createBuffer()!, ub = gl.createBuffer()!, ib = gl.createBuffer()!, tx = gl.createTexture()!;
+export const sheet = async (cv: HTMLCanvasElement) => {
+  const gl = cv.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return null; await breathe();
+  const prog = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as [number, string][]) { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } gl.linkProgram(p); return { p, u: (n: string) => gl.getUniformLocation(p, n) }; };
+  const A = prog(VS, FS), B = prog(SV, SF); await compiled(gl, [A.p, B.p]); const vao = gl.createVertexArray()!; gl.bindVertexArray(vao); const vb = gl.createBuffer()!, ub = gl.createBuffer()!, ib = gl.createBuffer()!, tx = gl.createTexture()!;
   let W = 1, H = 1, ar = 1, L = 1, w = .5, tall = false, pts: Float32Array = new Float32Array(0), mid: Float32Array = new Float32Array(0), out: Float32Array = new Float32Array(0), count = 0;
   const cut = () => { /* sectors, each a small grid so the paper can curl */
     const p: number[] = [], m: number[] = [], uv: number[] = [], ix: number[] = [], ac = Math.atan2(w, L) / D, R = [...RAYS, ac].sort((a, b) => a - b);

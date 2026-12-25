@@ -1,11 +1,12 @@
+import { breathe, compiled } from "../gpu";
 import { BOX_VS, DEPTH_VS, SKY_VS, add, kit, lensOf, mul, norm, ortho, toScreen, viewOf, type M, type Prog, type V3 } from "./Kit3D";
 import { film, type Look } from "./Film";
 /* One lighting stage for every game: a sun that casts soft shadows, a handful of lamps, a floor and a sky that each game paints itself,
    and the film at the end. A world hands over its shapes and a camera, and gets a picture back. */
 export type Shot = { eye: V3; dir: V3; up?: V3; h: number; sun: V3; sunC: V3; sky: V3; low: V3; fog: V3; haze: [number, number]; night?: number; t: number; mid: V3; reach: number; near?: number; far?: number; shift?: [number, number]; look: Omit<Look, "lens" | "n" | "f"> };
 export type Layer = { put: (m: M, s: V3, o: V3, c: V3, glow?: number) => void; clear: () => void; load: () => void; draw: () => void; count: () => number; bev: number; cast: boolean; show: boolean };
-export const studio = (cv: HTMLCanvasElement, o: { air: string; floor: string; lamps?: number; smoke?: number; more?: string }) => {
-  const K = kit(cv); if (!K) return null;
+export const studio = async (cv: HTMLCanvasElement, o: { air: string; floor: string; lamps?: number; smoke?: number; more?: string }) => {
+  const K = kit(cv); if (!K) return null; await breathe();
   const { gl } = K, small = matchMedia("(max-width: 760px)").matches, NL = o.lamps ?? 6, SM = small ? 1536 : 2048;
   const LIGHT = `uniform highp sampler2DShadow uMap; uniform mat4 uSM; uniform vec3 uSun,uSunC,uSky,uLow,uEye,uFogC; uniform vec2 uHaze; uniform float uNight,uT,uTex; uniform vec4 uLp[${NL}],uLc[${NL}],uLd[${NL}]; uniform vec4 uE[4]; uniform int uNL; ${o.more ?? ""}
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
@@ -22,7 +23,8 @@ vec3 shade(vec3 p,vec3 n,vec3 b,float k,float glow){ b=pow(max(b,0.),vec3(2.2));
   const floorP = K.prog(`layout(location=0) in vec2 aQ; uniform mat4 uVP; uniform vec3 uG0,uG1,uG2; out vec3 vP; void main(){ vP=uG0+uG1*aQ.x+uG2*aQ.y; gl_Position=uVP*vec4(vP,1.); }`, `in vec3 vP; out vec4 o; uniform vec3 uGN; ${LIGHT} ${o.floor}
 void main(){ vec3 n=uGN; float wet=0.; vec3 b=pow(max(ground(vP,n,wet),0.),vec3(2.2)); vec3 v=normalize(vP-uEye),L,S; float s=lit(vP,uGN); lamps(vP,n,v,mix(9.,70.,wet),L,S); vec3 q=b*(mix(uLow,uSky,uGN.y*.5+.5)+uSunC*max(0.,dot(n,uSun))*s+L); float f=pow(1.-max(-dot(v,uGN),0.),4.); vec3 r=reflect(v,n); q+=air(r)*wet*(.10+.7*f)+S*mix(.12,1.1,wet)+uSunC*s*pow(max(dot(r,uSun),0.),mix(18.,160.,wet))*mix(.05,1.,wet); o=vec4(haze(q,vP)+(ign(gl_FragCoord.xy)-.5)/220.,1.); }`);
   const skyP = K.prog(SKY_VS, `in vec2 vQ; out vec4 o; uniform vec3 uR,uU,uF; uniform vec2 uLens; ${LIGHT} void main(){ o=vec4(air(normalize(uF+uR*vQ.x*uLens.x+uU*vQ.y*uLens.y))+(ign(gl_FragCoord.xy)-.5)/160.,1.); }`);
-  const depP = K.prog(DEPTH_VS, "void main(){}"), reel = film(gl, K.quad, small), fog = K.smoke(o.smoke ?? (small ? 150 : 300), 1), mine: Prog[] = [boxP, floorP, skyP];
+  const depP = K.prog(DEPTH_VS, "void main(){}"), reel = film(gl, K.quad, small); await breathe(); const fog = K.smoke(o.smoke ?? (small ? 150 : 300), 1), mine: Prog[] = [boxP, floorP, skyP];
+  await breathe();
   let fine = false; const ok = () => { if (fine) return true; try { K.check(); reel.check(); fine = true; } catch (e) { console.warn(e); } return fine; };
   const tex = gl.createTexture()!, fb = gl.createFramebuffer()!; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SM, SM); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -31,7 +33,7 @@ void main(){ vec3 n=uGN; float wet=0.; vec3 b=pow(max(ground(vP,n,wet),0.),vec3(
   const lp = new Float32Array(NL * 4), lc = new Float32Array(NL * 4), ld = new Float32Array(NL * 4), extra = new Float32Array(16); let nl = 0, cam = { eye: [0, 0, 0] as V3, r: [1, 0, 0] as V3, u: [0, 1, 0] as V3, f: [0, 0, -1] as V3, h: 0.5, asp: 1, vp: new Float32Array(16) as M };
   const floor = { on: true, at: [0, 0, 0] as V3, x: [200, 0, 0] as V3, y: [0, 0, 200] as V3, n: [0, 1, 0] as V3 };
   return {
-    K, gl, small, ok, LIGHT, fog, floor, extra, size: reel.size,
+    K, gl, small, ok, built: () => compiled(gl, [...K.all(), ...reel.all()]), LIGHT, fog, floor, extra, size: reel.size,
     boxes: (max: number, bev = 0.05, cast = true) => layer(K.printer(max), bev, cast), shape: (d: Float32Array, max: number, cast = true) => layer(K.mesh(d, max), -1, cast),
     /* a program that wants the same light as everything else */
     prog(v: string, f: string) { const p = K.prog(v, f.replace("//LIGHT", LIGHT)); mine.push(p); return p; },
@@ -54,4 +56,4 @@ void main(){ vec3 n=uGN; float wet=0.; vec3 b=pow(max(ground(vP,n,wet),0.),vec3(
     end() { gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 };
-export type Studio = NonNullable<ReturnType<typeof studio>>;
+export type Studio = NonNullable<Awaited<ReturnType<typeof studio>>>;
