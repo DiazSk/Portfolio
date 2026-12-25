@@ -62,7 +62,7 @@ const tablet = () => {
 };
 
 export type Shot = { set: (q: number, hold: number) => void; point: (x: number, y: number, touch: boolean) => void; press: () => void; size: () => void; sharp: (k: number) => void; frame: (dt: number) => void; near: (on: boolean) => void; stop: () => void; ready: () => boolean; marks: () => [number, number] | null };
-export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot | null => {
+export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void; onFail: () => void }): Shot | null => {
   const gl = cv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
   if (!gl || !gl.getExtension("EXT_color_buffer_float")) return null;
   let dead = false;
@@ -77,9 +77,11 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
   /* textures */
   const par = (min: number) => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
   const tx = new Map<string, WebGLTexture>(), got = new Set<string>();
+  /* Chrome sometimes drops a picture while handing over the copy the page began fetching early (about one visit in seven): ask again */
+  const load = (src: string, n = 0): Promise<Blob> => fetch(src).then(r => r.ok ? r.blob() : Promise.reject(r.status)).catch(e => n < 3 ? new Promise(r => setTimeout(r, 150 << n)).then(() => load(src, n + 1)) : Promise.reject(e));
   const tex = (src: string) => {
     let t = tx.get(src); if (t) return t; t = gl.createTexture()!; tx.set(src, t); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([6, 1, 1, 0])); par(gl.LINEAR);
-    fetch(src).then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: "none" })).then(im => { if (dead) return; gl.bindTexture(gl.TEXTURE_2D, t!); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close(); got.add(src); }).catch(() => {}); return t;
+    load(src).then(b => createImageBitmap(b, { premultiplyAlpha: "none" })).then(im => { if (dead) return; gl.bindTexture(gl.TEXTURE_2D, t!); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close(); got.add(src); }).catch(() => { if (!dead && !sent) o.onFail(); }); return t;
   };
   /* the numbers */
   const G: { g: Glyph; b: WebGLBuffer; t: WebGLTexture }[] = [];

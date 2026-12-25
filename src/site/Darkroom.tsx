@@ -30,7 +30,7 @@ export const Darkroom = () => {
   const root = useRef<HTMLElement>(null), cv = useRef<HTMLCanvasElement>(null), over = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), go = useRef((_: number) => {});
   const [at, setAt] = useState(0), [ready, setReady] = useState(false), [flat, setFlat] = useState(false), [life, setLife] = useState(0);
   useEffect(() => {
-    const el = root.current!, canvas = cv.current!, st0 = stage.current!, shot = matchMedia("(prefers-reduced-motion: reduce)").matches ? null : shoot(canvas, { onReady: () => setReady(true) });
+    const el = root.current!, canvas = cv.current!, st0 = stage.current!, shot = matchMedia("(prefers-reduced-motion: reduce)").matches ? null : shoot(canvas, { onReady: () => setReady(true), onFail: () => setFlat(true) });
     if (!shot) { setFlat(true); return; }
     const st = steps(el, st0, END); go.current = st.go;
     let raf = 0, last = 0, q = 0, h = 0, seen = 0; const pace = steady(shot.sharp);
