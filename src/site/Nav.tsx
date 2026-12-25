@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
-import { glide } from "./Scroll";
 import "./Nav.css";
 const EMAIL = "zaid07sk@gmail.com";
 /* em: rough width of the word in em at wdth 70, used only to size it to fit the gap */
-/* each item jumps to its section on this page (id = to). Contact falls back to email until the Contact section exists */
+/* each item jumps to its section on this page (id = to). Contact falls back to email if its section is missing */
 const ITEMS: { n: string; w: string; em: number; s: string; to: string; fallback?: string }[] = [{
   n: "01",
   w: "Measured",
@@ -39,13 +38,11 @@ const ITEMS: { n: string; w: string; em: number; s: string; to: string; fallback
 const OUT = 1320; /* 1000ms slide + 3 × 60ms stagger + slack */
 const FADE = 520; /* the cover dissolving once the strips are home */
 
-export const Nav = ({
-  clock,
-  heroRef
-}: {
-  clock: string;
-  heroRef: RefObject<HTMLElement | null>;
-}) => {
+const pacific = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", hour12: false });
+
+export const Nav = ({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) => {
+  const [clock, setClock] = useState(() => pacific.format(new Date()));
+  useEffect(() => { const id = window.setInterval(() => setClock(pacific.format(new Date())), 15000); return () => window.clearInterval(id); }, []);
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const [on, setOn] = useState(false);
   const [ready, setReady] = useState(false);
@@ -87,27 +84,13 @@ export const Nav = ({
 
   /* sub-pixel row offset: offsetTop rounds, which leaves a half-pixel seam between strips */
   const rowTop = (s: HTMLElement) => s.closest<HTMLElement>(".na-row")!.getBoundingClientRect().top - ov.current!.getBoundingClientRect().top;
-  /* each strip carries its own copy of the hero, offset so the four reassemble the picture */
+  /* each strip carries its own copy of the portrait, offset so together they reassemble the picture */
   const fill = () => {
-    const h = heroRef.current,
-      o = ov.current;
-    if (!h || !o) return;
-    const W = h.clientWidth,
-      H = h.clientHeight;
-    /* the x-ray face is fetched after load; opened sooner, fetch it now so every copy carries it */
-    h.querySelectorAll<HTMLImageElement>("img[data-src]").forEach(i => { i.src ||= i.dataset.src!; });
-    /* the art and film layers come along so every strip has the landing page's exact red */
-    const src = [".ae-bg", ".ae-fx", ".f-name", ".f-fig", ".f-melt"].map(q => h.querySelector<HTMLElement>(q));
+    const pic = heroRef.current?.querySelector<HTMLElement>(".hm-still"), o = ov.current;
+    if (!pic || !o) return;
     o.querySelectorAll<HTMLElement>(".na-snap").forEach(s => {
-      s.replaceChildren();
-      s.style.cssText = `width:${W}px;height:${H}px;top:${-rowTop(s).toFixed(2)}px`;
-      src.forEach(n => {
-        if (!n) return;
-        const c = n.cloneNode(true) as HTMLElement;
-        c.querySelectorAll(".g-fx, .ae-fl, .ae-vf").forEach(x => x.remove()); /* keep the data layer: the hovered row shows its strip in x-ray */
-        c.querySelectorAll(".ae-st").forEach(x => x.classList.remove("rgb", "gl")); /* never freeze a glitch frame into the strips */
-        s.appendChild(c);
-      });
+      s.style.cssText = `width:${pic.clientWidth}px;height:${pic.clientHeight}px;top:${-rowTop(s).toFixed(2)}px`;
+      s.replaceChildren(pic.cloneNode(true));
     });
   };
   /* the strips are windows onto one fixed picture: re-pin each copy to its row every frame, so rows can grow on hover without the picture drifting */
@@ -145,6 +128,8 @@ export const Nav = ({
     ov.current?.querySelector<HTMLElement>(".na-link")?.focus({
       preventScroll: true
     });
+    const still = (e: WheelEvent) => { e.preventDefault(); e.stopPropagation(); }; /* the page stays put behind the menu */
+    ov.current?.addEventListener("wheel", still, { passive: false });
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
       /* Tab cycles through the menu and its close button; the page behind it is covered */
@@ -170,7 +155,7 @@ export const Nav = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
   useEffect(() => clear, []);
-  /* close the slice, then glide to the section once the strips are back; with no such section yet, use the fallback */
+  /* close the slice, then land on the section once the strips are back; with no such section yet, use the fallback */
   const go = (e: MouseEvent, to: string, fallback?: string) => {
     e.preventDefault();
     const el = document.getElementById(to);
@@ -185,13 +170,11 @@ export const Nav = ({
       const y = el.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
       history.replaceState(null, "", `#${to}`);
-      /* Measured and Beyond open blank at their very top: as the cover dissolves, the page glides a short
-         way in, so the section's first lines write themselves on arrival instead of waiting for the first wheel */
-      if (!reduced() && (to === "proof" || to === "beyond")) later(() => glide.to(y + window.innerHeight * .38), OUT - 160);
+      /* no push past the top anywhere: Measured's camera flies in by itself, and Beyond opens on its title */
     }
   };
-  /* the bar follows the page: it slides away while you scroll down and comes back the moment you scroll up.
-     Past the hero it sits on ink so it reads over the cream sections, and it tells the page (na-shown) so
+  /* the bar follows the page: it stays through the darkroom, then slides away while you scroll down and comes
+     back the moment you scroll up. Past the darkroom it sits on ink so it reads over the cream sections, and it tells the page (na-shown) so
      Work's telemetry strip can drop below it instead of hiding under it */
   const [hide, setHide] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -203,7 +186,7 @@ export const Nav = ({
       const y = window.scrollY,
         h = heroRef.current?.offsetHeight ?? window.innerHeight;
       if (Math.abs(y - last) > 4) {
-        setHide(y > last && y > 80);
+        setHide(y > last && y > h - window.innerHeight + 8);
         last = y;
       }
       setSolid(y > h - 80);
@@ -244,7 +227,7 @@ export const Nav = ({
       {ITEMS.map((it, i) => <div key={it.n} className="na-row" data-s={i % 2 ? "r" : "l"} data-hot={act === i ? "" : undefined} style={{
         "--i": i,
         "--em": it.em,
-        flexGrow: act === i ? 1.5 : 1
+        flexGrow: act === i ? window.innerHeight < 800 ? 1.2 : 1.5 : 1 /* short screens: less, or the other rows clip their words */
       } as CSSProperties} onPointerEnter={e => {
         if (ready && e.pointerType === "mouse") setAct(i);
       }} onPointerLeave={e => {
@@ -260,7 +243,7 @@ export const Nav = ({
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M11 5V2H2v9h3" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
           <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
         </button>}
-        <div className="na-pic" aria-hidden="true"><div className="na-snap f-hero open done" /></div>
+        <div className="na-pic" aria-hidden="true"><div className="na-snap" /></div>
       </div>)}
     </div>}
     <nav className={`na-bar${shown ? "" : " na-hide"}${solid ? " na-solid" : ""}`} aria-label="Primary">

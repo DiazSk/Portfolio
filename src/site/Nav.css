@@ -1,13 +1,13 @@
 /* ---------- NAV D · THE SLICE ---------- */
 .na-bar{position:fixed;z-index:50;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;
-  opacity:0;pointer-events:none;font-family:var(--disp);
+  pointer-events:none;font-family:var(--disp);
   transition:opacity var(--u-d2) var(--u-out) .1s,transform var(--u-d2) var(--u-out),background-color var(--u-d1),padding var(--u-d1)}
 /* scrolling down slides it away; scrolling up brings it back. Past the hero it sits on ink, compact (64px) */
 .na-bar.na-hide{transform:translateY(-110%)}
 .na-bar.na-solid{background:var(--ink);padding:10px 20px;box-shadow:0 1px 0 rgba(243,234,219,.12)}
 @media (prefers-reduced-motion:reduce){.na-bar{transition:opacity var(--u-d1)}}
-.f-hero.done .na-bar{opacity:1}
-.f-hero.done .na-bar>*{pointer-events:auto}
+.na-bar>*{pointer-events:auto}
+.na-bar .f-mono,.na-ov .f-mono{font-family:"Martian Mono",ui-monospace,monospace;font-size:var(--t-sm);letter-spacing:.08em;text-transform:uppercase;font-variation-settings:"wdth" 75;line-height:1.6}
 .na-mark{display:grid;place-items:center;width:44px;height:44px;background:var(--cream);color:var(--ink);font-weight:900;font-size:18px;letter-spacing:-.02em;font-variation-settings:"wdth" 62,"wght" 900}
 .na-right{display:flex;align-items:center;gap:16px}
 .na-clock{color:var(--cream);white-space:nowrap}
@@ -17,7 +17,7 @@
 .na-btn:focus-visible,.na-copy:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 
 /* transparent until the split starts: the strips sit exactly over the live hero, so the hand-off is invisible */
-.na-ov{--e:var(--u-io);--t:1s;--slide:44%;--slide-h:58%;position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:transparent}
+.na-ov{--e:var(--u-io);--t:1s;--slide:44%;--slide-h:58%;position:fixed;inset:0;z-index:40;touch-action:none;display:flex;flex-direction:column;background:transparent}
 .na-ov.na-on,.na-ov.na-out{background:var(--ink)}
 .na-row{position:relative;flex:1 1 0;min-height:0;overflow:hidden;transition:flex-grow var(--u-d2) var(--e);--d:-1}
 .na-row[data-s=r]{--d:1}
@@ -64,18 +64,15 @@
   .na-on .na-row[data-hot] .na-pic{transform:translateX(calc(var(--d) * var(--slide)))}
 }
 
-/* D1: inside the menu, a hovered row flips its strip of the portrait into the x-ray */
-.na-snap .f-fig > .f-data{visibility:visible !important;-webkit-mask-image:none !important;mask-image:none !important;opacity:0;transition:opacity var(--u-d2) var(--u-out)}
-.na-row[data-hot] .na-snap .f-fig > .f-data{opacity:1}
-.na-snap .f-fig > img{transition:filter var(--u-d2)}
-.na-row[data-hot] .na-snap .f-fig > img{filter:brightness(.35)}
-@media (prefers-reduced-motion:reduce){.na-snap .f-fig > .f-data,.na-snap .f-fig > img{transition:none}}
+/* the darkroom's own trick: a hovered row turns its strip of the print back into the negative */
+.na-snap .hm-still{opacity:1}
+.na-row[data-hot] .na-snap img{filter:grayscale(1) invert(1) brightness(.46) contrast(1.25)}
 
-/* D1: the hovered strip slides back toward centre so its x-ray face sits beside the word */
+/* D1: the hovered strip slides back toward centre so its negative sits beside the word */
 .na-ov{--slide-h:24%}
 @media (max-width:760px){.na-ov{--slide-h:60%}}
 
-/* D1: the word rides above the strip so it is never clipped by the x-ray face */
+/* D1: the word rides above the strip so it is never clipped by the negative */
 .na-link{z-index:1}
 .na-row[data-hot] .na-link{text-shadow:0 2px 18px rgba(10,10,9,.65)}
 

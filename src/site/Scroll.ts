@@ -15,6 +15,11 @@ export const glide = {
     if (lenis) lenis.scrollTo(y, { lerp: LERP });
     else window.scrollTo({ top: y, behavior: "smooth" });
   },
+  /* be there now: stops any glide under way, so nothing pulls the page off the spot */
+  jump: (y: number) => {
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo({ top: y, behavior: "instant" });
+  },
   /* true while Lenis is easing the page: a section that eases its own scrub skips it, or the two stack up and lag */
   get smooth() {
     return !!lenis;
@@ -29,6 +34,7 @@ export function useGlide() {
       smoothWheel: true,
       /* shape each wheel step before Lenis applies it: soften flicks, keep the target close */
       virtualScroll: data => {
+        if (data.event.defaultPrevented) return false; /* the darkroom and the open menu keep their own wheel */
         if (data.event.type.includes("wheel")) {
           data.deltaY = shapeWheel(data.deltaY, l.targetScroll - l.animatedScroll, window.innerHeight);
         }

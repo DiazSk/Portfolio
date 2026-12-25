@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/assets/logos/logo.svg" />
-    <!-- the hero portrait is the largest paint; fetch it before the script asks for it -->
-    <link rel="preload" as="image" href="/assets/site/d186c6239103fffd146f041d0af58e5cb4fb484743b3663cf7404e53273de76f.webp" fetchpriority="high" />
+    <!-- the print and the blank sheet it develops on, fetched before the script asks for them -->
+    <link rel="preload" as="fetch" crossorigin href="/assets/site/darkroom/tray-full.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
+    <link rel="preload" as="fetch" crossorigin href="/assets/site/darkroom/tray-full-tall.webp" media="(max-aspect-ratio: 9999/10000)" fetchpriority="high" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a09" />
     <link rel="canonical" href="https://zaid-data.vercel.app/" />

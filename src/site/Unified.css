@@ -1,7 +1,6 @@
 /* the unified system, page level */
+.uni{background:var(--u-ink);overflow-x:clip}
 :root{--u-ink:#0a0a09;--u-paper:#f3eadb;--u-hot:#ff4a2a}
-/* one section-number style everywhere: the number in the red, then the name */
-.uni .bd-num,.uni .k1-num,.uni .ps-top b{font-weight:600;color:var(--u-hot);margin-right:.5em}
 /* one type scale: every section's small/mid text snaps to these seven steps; display sizes stay per section */
 :root{--t-xs:9.5px;--t-sm:10.5px;--t-md:13px;--t-body:clamp(15px,1.2vw,18px);--t-lede:clamp(18px,1.6vw,26px);
   --t-h4:clamp(22px,2.2vw,34px);--t-h3:clamp(28px,3.2vw,52px);
@@ -15,26 +14,7 @@
 
   /* 1 · Work: the one-column grid grew to its widest content (855px); hold it to the screen */
 
-  /* 2 · every tap target at least 44px: rows grow where they can, inline links get an invisible hit area */
-  .uni .k1-col a,.uni .f-skip,.uni .k1-replay{min-height:44px}
-  .uni .kx .kx-link,.uni .s3-link{min-height:44px;display:inline-flex;align-items:center}
-  .uni .gg-msg a::after{content:"";position:absolute;inset:-14px -6px}
-  .uni .gg-msg a{position:relative}
-
   /* 4 · the Stack: a shorter split intro and tighter layers (about four screens saved) */
-
-  /* 5 · the Statement sits in the middle of its screen, not the top third */
-  .uni .s3-stage{justify-content:center;padding-top:72px}
-}
-
-/* the touch copy cue only exists where there is no hover */
-.k1-touch{display:none}
-@media (hover:none),(max-width:760px){
-  .uni .k1-touch{display:flex;width:max-content;align-items:center;gap:8px;margin-top:14px;padding:8px 12px;background:#0a0a09;color:#f3eadb;
-    font:600 var(--t-xs)/1 "Martian Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
-  .uni .k1-touch::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--u-hot)}
-  .uni .k1-touch.done{background:var(--u-hot);color:#0a0a09}
-  .uni .k1-touch.done::before{background:#0a0a09}
 }
 
 /* ---------- PHONES, round 2: Zaid's device review ---------- */
@@ -49,35 +29,14 @@
   .uni .na-s{white-space:normal}
   .uni .na-copy{left:auto;right:16px}
 
-  /* statement: unpinned on phones; the line is simply written, the facts sit right under it */
-  .uni .s3{height:auto}
-  .uni .s3-stage{position:relative;height:auto;min-height:0;padding:96px 20px 56px;justify-content:flex-start}
-  .uni .s3-w{--q:1 !important}
-  .uni .s3-ln{--dx:0px !important}
-  .uni .s3-land{position:relative;left:auto;right:auto;bottom:auto;margin-top:40px;opacity:1;transform:none;pointer-events:auto}
-
   /* work: a bigger photo in the opening line, compact cards, no rail line */
 
   /* stack: the intro's labels stacked with air; the axis diamond fits whole; the ghost wordmark fits */
 
-  /* beyond: the chapter bar never wraps; the graph keeps its 64px lanes so the fork draws true */
-  .uni .bd-top span{white-space:nowrap}
-  .uni .bd-top span:last-child{display:none}
-  .uni .gg-c{grid-template-columns:64px minmax(0,1fr)}
-
   /* off the clock: every passion word fits the screen; travel photos share the width */
-
-  /* contact: the address fits the screen */
-  .uni .k1-l1,.uni .k1-l2{font-size:10.2vw}
 }
 @media (max-width:760px){
   /* the opening panel's name stays the big one; the travel photos sit together, above the list */
 }
-/* phones can't hover: every menu row shows its strip of the portrait as the x-ray face, not only the hovered one */
-@media (hover:none),(max-width:760px){
-  .uni .na-on .na-snap .f-fig > .f-data{opacity:1}
-  .uni .na-on .na-snap .f-fig > img{filter:brightness(.35)}
-}
-
 /* visually hidden, still read aloud */
 .u-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
