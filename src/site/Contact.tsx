@@ -70,7 +70,9 @@ export const Contact = () => {
     };
     return () => { gone = true; io.disconnect(); stop(); };
   }, [life]);
-  const n = name.trim(), c = team.trim(), href = `mailto:${EMAIL}?subject=${encodeURIComponent(c ? `Zaid × ${c}` : "A letter from your site")}&body=${encodeURIComponent(`Hi Zaid,\n\n${n || c ? `It's ${n || "someone"}${c ? ` from ${c}` : ""}. ` : ""}Can we talk?\n\n`)}`;
+  const n = name.trim(), c = team.trim(), su = encodeURIComponent(c ? `Zaid × ${c}` : "A letter from your site"), body = encodeURIComponent(`Hi Zaid,\n\n${n || c ? `It's ${n || "someone"}${c ? ` from ${c}` : ""}. ` : ""}Can we talk?\n\n`), href = `mailto:${EMAIL}?subject=${su}&body=${body}`;
+  /* a computer without a mail app ignores mailto: in silence; phones always have one, so they skip this link */
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${su}&body=${body}`;
   const grab = async () => { if (!await copy(EMAIL)) return; setGot(true); setTimeout(() => setGot(false), 2400); }, submit = (e: FormEvent) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); if (flat) location.href = href; else go.current("fold"); };
   return <section ref={root} id="contact" className={`ti sheet${flat ? " flat" : ""}`} aria-labelledby="ti-h"><div ref={st} className="ti-stage">
     <canvas key={life} ref={bg} className="ti-city" aria-hidden="true" />
@@ -83,7 +85,7 @@ export const Contact = () => {
     {!flat && <button ref={grip} type="button" className="ti-grip" aria-label="Throw the plane" />}
     <footer ref={end} className="ti-end">
       <button ref={mail} type="button" className="ti-mail" onClick={grab} aria-label={`Copy ${EMAIL}`}>{EMAIL}</button>
-      <p className="ti-ways"><span aria-live="polite">{got ? "Copied ✓" : TAP ? "Tap to copy" : "Click to copy"}</span><a className="ti-send" href={href}>Send your letter</a><a href={RESUME} download>Résumé<i aria-hidden="true"> ↓</i></a>{LINKS.map(([l, h]) => <a key={l} href={h} target="_blank" rel="noopener noreferrer">{l}<i aria-hidden="true"> ↗︎</i></a>)}</p>
+      <p className="ti-ways"><span aria-live="polite">{got ? "Copied ✓" : TAP ? "Tap to copy" : "Click to copy"}</span><a className="ti-send" href={href}>Send your letter</a>{!TAP && <a href={gmail} target="_blank" rel="noopener noreferrer">Open in Gmail<i aria-hidden="true"> ↗︎</i></a>}<a href={RESUME} download>Résumé<i aria-hidden="true"> ↓</i></a>{LINKS.map(([l, h]) => <a key={l} href={h} target="_blank" rel="noopener noreferrer">{l}<i aria-hidden="true"> ↗︎</i></a>)}</p>
       <p className="ti-fine"><span>© 2026 Zaid Shaikh</span><span>Seattle {time}</span><span>Footballers and fans: Microsoft Rocketbox</span><button type="button" onClick={() => scrollTo({ top: 0, behavior: flat ? "auto" : "smooth" })}>Back to the top ↑</button></p>
     </footer>
   </div></section>;
