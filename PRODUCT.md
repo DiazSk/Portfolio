@@ -35,7 +35,7 @@ The differentiating claim is **decision quality, not tool inventory**. Hundreds 
 
 ## Capabilities and Constraints
 
-**Current surfaces:** a single page in `src/site/`, ported 2026-11-25 from the MagicPath canvas design "Portfolio · Unified": Hero (red field, the Slice menu) → Statement → intertitle → 01 Measured → 02 Work (the line + the Stack) → 03 Beyond the pipeline → 04 Off the clock → 05 Contact. There is no About section; the story lives in Off the clock's first panel.
+**Current surfaces:** a single page in `src/site/`, ported 2026-11-25 from the MagicPath canvas design "Portfolio · Unified": Hero (red field, the Slice menu) → Statement → intertitle → 01 Measured → 02 Work (eight results first + the kit) → 03 Beyond the pipeline → 04 Off the clock (its last page is Full Time, the free kick) → 05 Contact. There is no About section; the story lives in Off the clock's first panel.
 
 **Content source of truth:** the data files in `src/site/`: `W1Data.ts` (projects), `ProofKit.ts` and `ProofPositions.tsx` (the four Measured positions), `KitData.ts` (the 21 tools), `OffPassions.ts` (life off the clock, in Zaid's own words only), and `ROWS` in `Beyond.tsx` (the second track). `src/constants/resumeData.js` was retired with the old sections; it remains in git history.
 
@@ -57,7 +57,7 @@ The handler was rebuilt on 2026-09-19 and is dormant but correct: one notificati
 
 **Social preview image (added 2026-12-22, confirmed by Zaid).** `public/og.jpg`, 1200×630, is the hero as a visitor lands on it (the red field with the Wanderer screened gold, the cut-out portrait inside the freeze-frame viewfinder) with his name, the hero line ("Data engineer who also builds AI products.") and "Seattle · full-time from December 2026"; no new claims. `index.html` declares it as `og:image` and `twitter:image`.
 
-**Open / undecided:** production domain; the 120M+ metric (above); real photography to replace every "Mockup" image (project posters, Off the clock panels, hero cuts); whether `api/contact.js` stays now that the new Contact has no form.
+**Open / undecided:** production domain; the 120M+ metric (above); a database for the free kick, so visitors' shots can hang together (until then each visitor sees only their own); whether Cristiano Ronaldo's name stays on the crowd's banners; a photo of Zaid's own desk for Tech; hero cuts; whether `api/contact.js` stays now that the new Contact has no form.
 
 **Architecture schematics** (the `ArchitectureDiagram` component and the `architecture` arrays) were retired with the old Projects section and are not rendered.
 

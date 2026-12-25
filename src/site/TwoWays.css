@@ -1,0 +1,52 @@
+.tw{--bg:var(--paper);--fg:var(--ink);--acc:var(--hot);position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:0 2.6cqw 3.4cqh;color:var(--ink);background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden;isolation:isolate}
+/* the road not taken floods the card from its own button */
+.tw::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--hot);clip-path:circle(0 at 74% 20%);transition:clip-path .75s cubic-bezier(.6,0,.2,1)}
+.tw.bad::before{clip-path:circle(130% at 74% 20%)}
+.tw-top{display:flex;justify-content:space-between;align-items:center;height:7.6cqh;min-height:46px;font:600 clamp(12px,.84vw,17px)/1 var(--mono);letter-spacing:.03em}
+.tw-top button{padding:12px 0;border-bottom:2px solid currentColor;font:inherit}
+.tw-pick{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}
+.tw-pick button{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;padding:1.7cqh 1.4cqw 1.9cqh;transition:background .3s,color .3s}
+.tw-pick button + button{border-left:2px solid var(--ink)}
+.tw-pick b{display:block;font-size:min(4.4cqw,7.6cqh);font-weight:900}
+.tw-pick span{display:block;margin-top:1.1cqh;font-weight:600;font-size:clamp(14px,1.02vw,20px);line-height:1.28;text-wrap:pretty;max-width:52ch}
+.tw-pick button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tw-pick button[aria-pressed=false]:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.tw-run{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,65fr);gap:2.6cqw;align-items:center;min-height:0;padding:2cqh 0}
+.tw-big span{display:block;animation:tw-in .55s var(--out) backwards}
+.tw-big span + span{animation-delay:.07s}
+@keyframes tw-in{from{transform:translateY(.3em) scaleY(.5);opacity:0}}
+.tw-cap{margin-top:2.4cqh;font-weight:700;font-size:min(1.56cqw,3cqh);line-height:1.2;letter-spacing:-.01em;text-wrap:pretty}
+.tw-run svg{width:100%;height:100%;overflow:visible}
+.tw-run svg .k{fill:var(--ink)}.tw-run svg .r{fill:var(--hot)}.tw-run svg .w{fill:var(--paper)}.tw-run svg .dim{opacity:.32}
+.tw.bad svg .r{fill:var(--ink)}
+.tw-run svg .o{fill:none;stroke:var(--ink);stroke-width:3}.tw-run svg .o.thin{stroke-width:1.2;opacity:.4}
+.tw-run svg .l{fill:none;stroke:var(--ink);stroke-width:3}.tw-run svg .thick{stroke-width:7}.tw-run svg .dash{stroke-dasharray:12 10}
+.tw-run svg .hole{fill:none;stroke:var(--hot);stroke-width:3;stroke-dasharray:7 6}
+.tw-run svg .go{stroke-dasharray:1;animation:tw-go .6s cubic-bezier(.6,0,.2,1) backwards}
+@keyframes tw-go{from{stroke-dashoffset:1}}
+.tw-run svg .pop{transform-box:fill-box;transform-origin:50% 100%;animation:tw-pop .45s var(--out) backwards}
+@keyframes tw-pop{from{transform:scaleY(0)}}
+.tw-run svg .dim.pop,.tw-run svg .fade{animation-name:tw-fade}.tw-run svg .fade{animation:tw-fade .5s .3s backwards}
+@keyframes tw-fade{from{opacity:0}}
+.tw-run svg text{font:700 20px/1 "Archivo",sans-serif;fill:var(--ink);letter-spacing:-.01em}
+.tw-run svg .s{font-weight:600;font-size:18px}
+.tw-run svg .b{font-weight:900;font-size:30px;font-variation-settings:"wdth" 62;text-transform:uppercase;letter-spacing:0}
+.tw-run svg .b.sm{font-size:24px}.tw-run svg .inv{fill:var(--paper)}
+.tw-run svg .huge{font-weight:900;font-size:64px;font-variation-settings:"wdth" 62}
+.tw-why{border-top:2px solid var(--ink);padding-top:1.8cqh;font:400 min(1.72cqw,3.1cqh)/1.22 var(--serif);text-wrap:pretty}
+@media (max-width:760px){
+  .tw{padding:0 14px 12px;grid-template-rows:auto auto auto auto;align-content:start;gap:0;overflow:auto}
+  .tw-top{height:46px;font-size:11px}
+  .tw-pick b{font-size:25px}
+  .tw-pick button{padding:10px}
+  .tw-pick span{font-size:12.5px;margin-top:6px}
+  .tw-run{display:block;padding:22px 0 16px}
+  .tw-big{font-size:58px!important}
+  .tw-big span{display:inline-block;white-space:pre}
+  .tw-cap{font-size:18px;margin-top:10px}
+  .tw-run svg{height:auto;margin-top:24px}
+  .tw-run svg .hm{display:none}
+  .tw-run svg text{font-size:29px}.tw-run svg .s{font-size:27px}.tw-run svg .b{font-size:38px}.tw-run svg .b.sm{font-size:29px}
+  .tw-why{font-size:19px;line-height:1.25;padding-top:12px}
+}
+@media (prefers-reduced-motion:reduce){.tw *,.tw::before{animation:none!important;transition:none!important}}

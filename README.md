@@ -99,6 +99,7 @@ Portfolio/
 │   │   ├── PortfolioUnified.tsx   # section order
 │   │   ├── W1Data.ts              # projects: the content source of truth
 │   │   ├── KitData.ts             # the 21 tools and the builds they went into
+│   │   ├── fulltime/              # the free kick: 3D, physics and sound, loaded only when a visitor gets near
 │   │   ├── OffPassions.ts         # life off the clock, in Zaid's own words only
 │   │   └── Unified.css            # shared tokens and phone corrections
 │   ├── fonts/                # self-hosted woff2 files
@@ -110,6 +111,10 @@ Portfolio/
 ├── PRODUCT.md                # product truth: what may and may not be claimed
 └── index.html                # meta, Open Graph and structured data
 ```
+
+## Credits
+
+The footballers and the crowd in the free kick are built from the [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatar library (MIT License, Copyright (c) 2020 Microsoft). Their movement comes from the Carnegie Mellon University motion capture database.
 
 ## Editing content
 

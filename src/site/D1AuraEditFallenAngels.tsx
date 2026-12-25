@@ -229,7 +229,12 @@ export const D1AuraEditFallenAngels = () => {
       const dt = Math.min(50, now - lastNow);
       lastNow = now;
       /* the art keeps cutting only while the hero is anywhere near the screen; far below, it holds its frame */
-      if (!near.state.on && !h.querySelector(".na-ov")) return;
+      if (!near.state.on && !h.querySelector(".na-ov")) {
+        /* arrived further down the page (a shared link): finish the opening unseen, or the menu never appears */
+        if (phase === "cold") land(true);
+        else if (doneAt < Infinity) { h.classList.add("done"); doneAt = Infinity; }
+        return;
+      }
       if (document.hidden || h.querySelector(".na-ov")) {
         /* frozen for the whole menu, closing included, so the strips land on exactly the frame they left */
         if (frozen) {

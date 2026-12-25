@@ -1,0 +1,24 @@
+/* ---------- EVIDENCE: Work's posters, drawn from each project's own data ---------- */
+.ev{--g:clamp(0,calc((var(--f,1) - .12) * 1.5),1);position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#0a0a09;background:#f3eadb}
+.ev-hot{background:#ff4a2a}
+.ev-ink{background:#1a1a18;color:#f3eadb}
+.ev svg{flex:1;min-height:0;width:100%;display:block;overflow:visible}
+.ev .ink{fill:#0a0a09}
+.ev .paper{fill:#f3eadb}
+.ev .hot{fill:#ff4a2a}
+.ev .ink-s,.ev .hot-s,.ev .paper-s,.ev .rule{fill:none;stroke:#0a0a09}
+.ev .hot-s{stroke:#ff4a2a}
+.ev .paper-s{stroke:#f3eadb;stroke-width:2}
+.ev .rule{stroke-width:1;opacity:.35}
+.ev .draw{stroke-width:7;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--g))}
+.ev .dim{opacity:.5}
+.ev .dim2{opacity:.55}
+/* the finding lands after the field it sits in */
+.ev .late{opacity:clamp(0,calc((var(--f,1) - .55) * 4),1)}
+.ev .grow-y{transform:scaleY(var(--g))}
+/* the caption says what is drawn and which file it came from */
+.ev-c{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 min(2svh,18px) min(2svh,18px);font-family:"Martian Mono",monospace;font-size:12px;line-height:1.5;letter-spacing:.02em;text-align:left}
+.ev-c b{font-weight:600;max-width:38ch;text-wrap:balance}
+.ev-c span{flex:none;max-width:45%;text-align:right;opacity:.72}
+.v2 .ev-c{flex-direction:column;align-items:flex-start;gap:4px}
+.v2 .ev-c span{max-width:none;text-align:left}

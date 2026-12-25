@@ -101,7 +101,7 @@ export const OffGames = () => <ul className="gp" aria-label="Games I've played">
     "--k": i
   } as CSSProperties}>
         <span className="gp-head">
-          <span className="gp-n">03.{i + 1}</span>
+          <span className="gp-n">{i + 1}/6</span>
           <svg className="gp-ic" viewBox="0 0 100 100" aria-hidden="true">{ICONS[p.id]}</svg>
         </span>
         <span className="gp-img"><img src={p.img} alt={`${p.title} key art`} loading="lazy" style={{

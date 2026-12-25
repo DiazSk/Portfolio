@@ -1,0 +1,44 @@
+/* A football kit as cloth. Every stitch is a point with weight, held to its neighbours by thread that will fold but not stretch, pulled by gravity and pushed by the air it runs through.
+   The body underneath is a limit, not a script: near the collar and the waistband the cloth hardly leaves it, at the hems it is free. */
+export type Bolt = ReturnType<typeof tailor>;
+const ss = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const tailor = (P: Float32Array, N: Float32Array, ix: Uint16Array, sk: Uint8Array, cut: number[]) => {
+  const [ns, nh, ts, th] = cut, NC = ns + nh, tris = ix.subarray(0, (ts + th) * 3), of = new Uint16Array(NC), first: number[] = [], seen = new Map<string, number>();
+  for (let i = 0; i < NC; i++) { const k = (i < ns ? "s" : "h") + [0, 1, 2].map(c => Math.round(P[i * 3 + c] * 4000)).join(); let u = seen.get(k); if (u === undefined) { u = first.length; seen.set(k, u); first.push(i); } of[i] = u; }
+  const U = first.length, rest = new Float32Array(U * 3), rn = new Float32Array(U * 3), bone = new Uint8Array(U * 4), w = new Float32Array(U * 4), far = new Float32Array(U), back = new Float32Array(U), pull = new Float32Array(U), hem = new Uint8Array(U);
+  first.forEach((i, u) => {
+    const x = Math.abs(P[i * 3]), y = P[i * 3 + 1]; for (let c = 0; c < 3; c++) { rest[u * 3 + c] = P[i * 3 + c]; rn[u * 3 + c] = N[i * 3 + c]; } for (let k = 0; k < 4; k++) { bone[u * 4 + k] = sk[i * 8 + k]; w[u * 4 + k] = sk[i * 8 + 4 + k] / 255; }
+    if (i < ns) { const arm = x > 0.2 && y > 1.12, k = arm ? ss(0.2, 0.36, x) : ss(1.40, 0.88, y); far[u] = arm ? 0.007 + 0.034 * k : y > 1.45 ? 0.002 : 0.007 + 0.092 * k * Math.sqrt(k); back[u] = arm ? 0.003 + 0.002 * k : 0.005 + 0.016 * k * (1 - 0.55 * ss(1.0, 0.86, y)); pull[u] = arm ? 0.10 - 0.075 * k : 0.13 * (1 - k) + 0.010; hem[u] = !arm && y < 1.02 ? 1 : 0; }
+    else { const k = ss(0.95, 0.60, y); far[u] = y > 0.945 ? 0 : 0.004 + 0.062 * k * Math.sqrt(k); back[u] = 0.003 + 0.008 * k; pull[u] = 0.10 * (1 - k) + 0.014; }
+  });
+  const T = new Uint16Array(tris.length); for (let i = 0; i < T.length; i++) T[i] = of[tris[i]];
+  const E: number[] = [], opp = new Map<number, number>(), known = new Set<number>(); const L = (a: number, b: number) => Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]), pairs: [number, number, number][] = [];
+  for (let t = 0; t < T.length; t += 3) for (let k = 0; k < 3; k++) { const a = T[t + k], b = T[t + ((k + 1) % 3)], c = T[t + ((k + 2) % 3)], key = Math.min(a, b) * 65536 + Math.max(a, b); if (!known.has(key)) { known.add(key); if (a !== b) E.push(a, b); opp.set(key, c); } else { const o = opp.get(key)!; if (o !== c) pairs.push([o, c, 1]); } }
+  const eA = new Uint16Array(E), eL = new Float32Array(E.length / 2), bA = new Uint16Array(pairs.length * 2), bL = new Float32Array(pairs.length); for (let i = 0; i < eL.length; i++) eL[i] = L(eA[i * 2], eA[i * 2 + 1]) * 1.03; pairs.forEach(([a, b], i) => { bA[i * 2] = a; bA[i * 2 + 1] = b; bL[i] = L(a, b); });
+  return { NC, U, of, rest, rn, bone, w, far, back, pull, hem, T, eA, eL, bA, bL };
+};
+export const garment = (B: Bolt) => {
+  const { U, NC } = B, n3 = U * 3, x = new Float32Array(n3), px = new Float32Array(n3), t0 = new Float32Array(n3), t1 = new Float32Array(n3), nt = new Float32Array(n3), nn = new Float32Array(n3), tg = new Float32Array(n3); let live = false, left = 0;
+  const H = 1 / 120, face = () => { nn.fill(0); const T = B.T; for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3, ux = x[b] - x[a], uy = x[b + 1] - x[a + 1], uz = x[b + 2] - x[a + 2], vx = x[c] - x[a], vy = x[c + 1] - x[a + 1], vz = x[c + 2] - x[a + 2], p = uy * vz - uz * vy, q = uz * vx - ux * vz, r = ux * vy - uy * vx; nn[a] += p; nn[a + 1] += q; nn[a + 2] += r; nn[b] += p; nn[b + 1] += q; nn[b + 2] += r; nn[c] += p; nn[c + 1] += q; nn[c + 2] += r; }
+    for (let i = 0; i < n3; i += 3) { const l = Math.hypot(nn[i], nn[i + 1], nn[i + 2]) || 1, s = nn[i] * nt[i] + nn[i + 1] * nt[i + 1] + nn[i + 2] * nt[i + 2] < -0.3 * l ? -1 / l : 1 / l; nn[i] *= s; nn[i + 1] *= s; nn[i + 2] *= s; } };
+  /* m: this player's bones as three rows of four, one after another. legs: hip and knee of each leg, so a rising thigh lifts the shirt off it */
+  const step = (m: Float32Array, at: number, s: number, dt: number, wind: [number, number, number], legs: number[][], rounds: number) => {
+    t0.set(t1); let jump = 0; for (let i = 0; i < U; i++) { let a = 0, b = 0, c = 0, d = 0, e = 0, f = 0; const X = B.rest[i * 3], Y = B.rest[i * 3 + 1], Z = B.rest[i * 3 + 2], P = B.rn[i * 3], Q = B.rn[i * 3 + 1], R = B.rn[i * 3 + 2]; for (let k = 0; k < 4; k++) { const w = B.w[i * 4 + k]; if (!w) continue; const o = at + B.bone[i * 4 + k] * 12; a += w * (m[o] * X + m[o + 1] * Y + m[o + 2] * Z + m[o + 3]); b += w * (m[o + 4] * X + m[o + 5] * Y + m[o + 6] * Z + m[o + 7]); c += w * (m[o + 8] * X + m[o + 9] * Y + m[o + 10] * Z + m[o + 11]); d += w * (m[o] * P + m[o + 1] * Q + m[o + 2] * R); e += w * (m[o + 4] * P + m[o + 5] * Q + m[o + 6] * R); f += w * (m[o + 8] * P + m[o + 9] * Q + m[o + 10] * R); } const l = Math.hypot(d, e, f) || 1, j = i * 3; t1[j] = a; t1[j + 1] = b; t1[j + 2] = c; nt[j] = d / l; nt[j + 1] = e / l; nt[j + 2] = f / l; jump = Math.max(jump, Math.abs(a - t0[j]) + Math.abs(c - t0[j + 2])); }
+    if (!live || jump > 0.7) { x.set(t1); px.set(t1); t0.set(t1); nn.set(nt); live = true; left = 0; }
+    left = Math.min(left + dt, 0.05); const n = Math.floor(left / H); left -= n * H; if (!n) { if (dt > 0) t1.set(t1); return face(); }
+    for (let k = 1; k <= n; k++) {
+      const u = k / n; for (let i = 0; i < n3; i++) tg[i] = t0[i] + (t1[i] - t0[i]) * u;
+      for (let i = 0; i < U; i++) { const j = i * 3; if (B.far[i] === 0) { for (let c = 0; c < 3; c++) { px[j + c] = x[j + c]; x[j + c] = tg[j + c]; } continue; } let a = (x[j] - px[j]) * 0.985, b = (x[j + 1] - px[j + 1]) * 0.985, c = (x[j + 2] - px[j + 2]) * 0.985; const p = nn[j], q = nn[j + 1], r = nn[j + 2], f = ((a / H - wind[0]) * p + (b / H - wind[1]) * q + (c / H - wind[2]) * r) * H * 0.055; a -= f * p; b -= f * q; c -= f * r; px[j] = x[j]; px[j + 1] = x[j + 1]; px[j + 2] = x[j + 2]; const g = B.pull[i]; x[j] += a + (tg[j] - x[j]) * g; x[j + 1] += b - 9.81 * H * H + (tg[j + 1] - x[j + 1]) * g; x[j + 2] += c + (tg[j + 2] - x[j + 2]) * g; }
+      for (let q = 0; q < rounds; q++) {
+        const { eA, eL, bA, bL, far } = B; for (let e = 0; e < eL.length; e++) { const a = eA[e * 2], b = eA[e * 2 + 1], i = a * 3, j = b * 3, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, L = eL[e] * s, wa = far[a] ? 1 : 0, wb = far[b] ? 1 : 0; if (wa + wb === 0) continue; const k_ = ((l - L) / l) * (l > L ? 0.95 : 0.22) / (wa + wb); x[i] += dx * k_ * wa; x[i + 1] += dy * k_ * wa; x[i + 2] += dz * k_ * wa; x[j] -= dx * k_ * wb; x[j + 1] -= dy * k_ * wb; x[j + 2] -= dz * k_ * wb; }
+        if (q === 0) for (let e = 0; e < bL.length; e++) { const a = bA[e * 2], b = bA[e * 2 + 1], i = a * 3, j = b * 3, dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2], l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, L = bL[e] * s, k_ = ((l - L) / l) * 0.09; if (far[a]) { x[i] += dx * k_; x[i + 1] += dy * k_; x[i + 2] += dz * k_; } if (far[b]) { x[j] -= dx * k_; x[j + 1] -= dy * k_; x[j + 2] -= dz * k_; } }
+      }
+      for (let i = 0; i < U; i++) { const R = B.far[i]; if (!R) continue; const j = i * 3;
+        if (B.hem[i]) for (const g of legs) { const ax = g[3] - g[0], ay = g[4] - g[1], az = g[5] - g[2], t = Math.max(0, Math.min(1, ((x[j] - g[0]) * ax + (x[j + 1] - g[1]) * ay + (x[j + 2] - g[2]) * az) / (ax * ax + ay * ay + az * az))), dx = x[j] - g[0] - ax * t, dy = x[j + 1] - g[1] - ay * t, dz = x[j + 2] - g[2] - az * t, l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, r = (0.134 - 0.012 * t) * s; if (l < r) { const k_ = r / l - 1; x[j] += dx * k_; x[j + 1] += dy * k_; x[j + 2] += dz * k_; } }
+        let dx = x[j] - tg[j], dy = x[j + 1] - tg[j + 1], dz = x[j + 2] - tg[j + 2]; const o = dx * nt[j] + dy * nt[j + 1] + dz * nt[j + 2], b = -B.back[i]; if (o < b) { dx += nt[j] * (b - o); dy += nt[j + 1] * (b - o); dz += nt[j + 2] * (b - o); } const l = Math.sqrt(dx * dx + dy * dy + dz * dz), q = l > R ? R / l : 1; x[j] = tg[j] + dx * q; x[j + 1] = tg[j + 1] + dy * q; x[j + 2] = tg[j + 2] + dz * q; }
+    } face();
+  };
+  /* back to the mesh: places first, then which way they face */
+  const write = (o: Float32Array, wide: number, rows: number) => { for (let i = 0; i < NC; i++) { const u = B.of[i] * 3, a = i * 4, b = (wide * rows + i) * 4; o[a] = x[u]; o[a + 1] = x[u + 1]; o[a + 2] = x[u + 2]; o[b] = nn[u]; o[b + 1] = nn[u + 1]; o[b + 2] = nn[u + 2]; } };
+  return { step, write, rest() { live = false; } };
+};

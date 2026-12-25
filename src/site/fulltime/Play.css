@@ -1,0 +1,40 @@
+.pl,.pl *{box-sizing:border-box}
+:where(.pl) :where(p,h2){margin:0;padding:0}
+:where(.pl) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.pl{--ink:#0a0a09;--paper:#f3eadb;--hot:#ff4a2a;--fg:var(--ink);--bg:var(--paper);--out:cubic-bezier(.16,1,.3,1);--mono:"Martian Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;--bar:44px;
+  position:relative;height:160vh;height:160svh;background:var(--bg);color:var(--fg);font-family:"Archivo","Arial Narrow",sans-serif;-webkit-font-smoothing:antialiased}
+.pl :focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.pl-gl:focus-visible{outline-offset:-6px}
+.ft[data-mode=home] .pl-gl,.ft[data-mode=hang] .pl-gl{outline:0}
+.pl-fix{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.pl-bar{position:relative;z-index:3;height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 20px;background:var(--ink);color:var(--paper);font:500 12px/1 var(--mono);white-space:nowrap}
+.pl-bar span{opacity:.9}.pl-bar p{overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.pl-bar b{color:var(--hot);font-weight:600}
+.pl-bar button{min-height:44px;padding:0 13px}.pl-bar button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.pl-stage{position:relative;height:calc(100% - var(--bar));overflow:hidden;background:var(--bg)}
+.pl-gl,.pl-flat{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* outside a kick a finger on the pitch scrolls the page; only aiming holds it */
+.ft[data-mode=home] .pl-gl,.ft[data-mode=hang] .pl-gl{touch-action:pan-y}
+.pl-gl{opacity:0;transition:opacity .6s}.pl[data-3d="3d"] .pl-gl{opacity:1}
+.pl-ui{position:absolute;inset:0;pointer-events:none;padding:4.4vh 3vw 4vh;display:flex;flex-direction:column;align-items:flex-start}
+.pl-ui > *{animation:pl-in .8s var(--out) backwards}.pl-ui > :nth-child(2){animation-delay:.08s}.pl-ui > :nth-child(3){animation-delay:.16s}
+.pl-ui button{pointer-events:auto}
+@keyframes pl-in{from{opacity:0;transform:translateY(22px)}}
+.pl h2{font-weight:900;font-variation-settings:"wdth" 62;font-size:min(9.6vw,19vh);line-height:.85;letter-spacing:-.012em;word-spacing:.05em;text-transform:uppercase}
+.pl h2 em{display:block;font:italic 400 1.02em/.9 var(--serif);letter-spacing:-.025em;text-transform:none;color:var(--hot);word-spacing:0}
+.pl-p{margin-top:2.6vh;max-width:28ch;font-weight:700;font-size:clamp(17px,1.7vw,32px);line-height:1.24;letter-spacing:-.012em;text-wrap:pretty}
+.pl-foot{margin-top:auto;display:flex;align-items:flex-end;gap:2.4vw}
+.pl button.pl-go{padding:.52em .7em .5em;background:var(--hot);color:var(--ink);font-weight:900;font-variation-settings:"wdth" 62;font-size:min(3.2vw,5.6vh);line-height:1;text-transform:uppercase;word-spacing:.08em;white-space:nowrap;transition:background .2s,color .2s}
+.pl button.pl-go:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+.pl button:disabled{opacity:.38;cursor:default}
+.pl button.pl-t{padding:11px 0 9px;border-bottom:2px solid var(--hot);font:600 clamp(13px,.95vw,18px)/1.2 var(--mono)}
+.pl-n{display:flex;align-items:flex-end;gap:.9vw}
+.pl-n b{font-weight:900;font-variation-settings:"wdth" 62;font-variant-numeric:tabular-nums;font-size:min(13vw,24vh);line-height:.74;letter-spacing:-.02em}
+.pl-n span{font:600 clamp(13px,.95vw,18px)/1.45 var(--mono)}
+.pl-how{font:600 clamp(13px,.95vw,18px)/1.4 var(--mono)}
+.pl-slam{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.pl-slam b{padding:.09em .1em .07em;font-weight:900;font-variation-settings:"wdth" 62;font-size:min(27vw,52vh);line-height:.76;letter-spacing:-.02em;text-transform:uppercase;background:var(--paper);color:var(--ink);animation:pl-hit .34s cubic-bezier(.2,.9,.25,1) both}
+@keyframes pl-hit{from{opacity:0;transform:scale(2.4) rotate(-5deg)}}
+@media (max-width:760px){.pl-bar{padding:0 8px;gap:8px;justify-content:flex-end}.pl-bar span,.pl-bar p{display:none}
+.pl-ui{padding:18px 18px 20px}.pl h2{font-size:min(17vw,9.4svh)}.pl-p{font-size:16.5px;margin-top:12px;max-width:32ch}.pl button.pl-go{font-size:25px}.pl-n b{font-size:min(27vw,15svh)}.pl-n span{font-size:13px}.pl-foot{gap:16px 18px;flex-wrap:wrap-reverse}.pl-slam b{font-size:31vw}}
+@media (prefers-reduced-motion:reduce){.pl *{animation-duration:.01s!important;animation-delay:0s!important}}

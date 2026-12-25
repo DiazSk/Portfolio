@@ -1,0 +1,115 @@
+import { memo, type ReactNode } from "react";
+import raw from "./plateData";
+const data = raw as any;
+import "./Evidence.css";
+
+/* EVIDENCE. Every poster in Work is drawn from its own project's data instead of a stock photograph: one form each, in the
+   page's ink, paper and red. plateData.ts was aggregated from the projects' own files; the counts typed here are the ones W1Data.ts
+   already quotes. Marks grow with the poster's --f (its nearness to the camera), so a poster draws itself as it arrives. */
+type Plate = { tone: "paper" | "hot" | "ink"; say: string; from: string; tall?: boolean; draw: () => ReactNode };
+const nf = new Intl.NumberFormat("en-US");
+
+/* Medicare · the concentration curve: how much of the money the lowest-paid x of providers hold */
+const Lorenz = () => {
+  const X = (x: number) => 40 + x * 520, Y = (y: number) => 440 - y * 400;
+  const line = data.lorenz.map(([x, y]: number[]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("L");
+  return <>
+    {/* the gap between an even split and what happened */}
+    <path className="ink" d={`M40 440L${line}L560 40Z`} />
+    <path className="rule" d="M40 440H560V40" />
+    <path className="hot-s draw" pathLength={1} d={`M40 440L${line}L560 40`} />
+    {/* the last 1% of providers, from half the money to all of it */}
+    <rect className="hot late" x={X(0.99)} y={Y(1)} width={X(1) - X(0.99) + 12} height={Y(1 - data.kpi.top1) - Y(1)} />
+  </>;
+};
+
+/* NYC Taxi · one cell per thousand trips: 2,847 read, 91 filtered out */
+const Trips = () => {
+  const cols = 39, q = 9, cells = Array.from({ length: 2847 }, (_, i) => i);
+  const d = (from: number, to: number) => cells.slice(from, to).map(i => `M${24 + (i % cols) * q} ${16 + Math.floor(i / cols) * 5.9}h7v4.2h-7z`).join("");
+  return <>
+    <path className="ink" d={d(0, 2756)} />
+    <path className="paper late" d={d(2756, 2847)} />
+  </>;
+};
+
+/* Funnel · 61 days: sessions with a cart above the line, with a purchase below it; the tracking gap in red */
+const Gap = () => {
+  const w = 540 / data.funnel.length, k = 232 / 256000;
+  const bar = (i: number, v: number, up: boolean) => `M${(30 + i * w).toFixed(1)} ${up ? 296 : 304}h${(w - 2).toFixed(1)}v${((up ? -1 : 1) * Math.max(0.5, v * k)).toFixed(1)}h${(2 - w).toFixed(1)}z`;
+  const gap = (d: string) => d >= "11-14" && d <= "11-17";
+  const path = (up: boolean, on: boolean) => data.funnel.map(([d, c, p]: [string, number, number], i: number) => gap(d as string) === on ? bar(i, (up ? c : p) as number, up) : "").join("");
+  return <g className="grow-y" style={{ transformOrigin: "0 300px" }}>
+    <path className="paper" d={path(true, false)} />
+    <path className="paper dim" d={path(false, false)} />
+    <path className="hot" d={path(true, true) + path(false, true)} />
+  </g>;
+};
+
+/* Olist · the geolocation table, one mark per grid square: Brazil, drawn by its own orders */
+const Brazil = () => {
+  const s = 4.15, at = (lv: string, r: number) => data.olist.grid.map((row: string, y: number) => Array.from(row, (c, x) => c === lv ? `M${(76 + x * s - r).toFixed(1)} ${(26 + y * s - r).toFixed(1)}h${2 * r}v${2 * r}h${-2 * r}z` : "").join("")).join("");
+  return <>
+    <path className="ink dim2" d={at("1", 1)} />
+    <path className="ink" d={at("2", 1.6)} />
+    <path className="hot late" d={at("3", 2.6)} />
+  </>;
+};
+
+/* Crypto · one unbroken line, one tick per trade: 17,969 in, none missing */
+const Trades = () => {
+  const TURNS = 44, R0 = 8, R1 = 186, n = TURNS * 72;
+  let len = 0, px = 0, py = 0, d = "";
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * TURNS * Math.PI * 2, r = R0 + (R1 - R0) * i / n;
+    const x = 200 + Math.cos(a) * r, y = 226 + Math.sin(a) * r;
+    if (i) len += Math.hypot(x - px, y - py);
+    d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    px = x;
+    py = y;
+  }
+  const tick = len / 17969;
+  return <path className="ink-s" d={d} strokeWidth="2.7" strokeDasharray={`${(tick * 0.62).toFixed(4)} ${(tick * 0.38).toFixed(4)}`} />;
+};
+
+/* Chatflow · the batch-size experiment that set the design; production's cap in red, the size the OOM killer refused hollow */
+const RATES = [[100, 2000], [500, 5000], [1000, 8000], [3000, 8500], [5000, 10000]];
+const Batches = () => <g className="grow-y" style={{ transformOrigin: "0 440px" }}>
+  {RATES.map(([size, rate], i) => <rect key={size} className={size === 3000 ? "hot" : size === 5000 ? "paper-s" : "paper"}
+    x={34 + i * 108 + (size === 5000 ? 1 : 0)} y={440 - rate / 25} width={size === 5000 ? 96 : 98} height={rate / 25} />)}
+</g>;
+
+/* TripMate · one tick per second: 108 before, 41 after */
+const Seconds = () => {
+  const tick = (i: number, a: number, b: number) => {
+    const t = (i / 108 - 0.25) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+    return `M${(300 + c * a).toFixed(1)} ${(236 + s * a).toFixed(1)}L${(300 + c * b).toFixed(1)} ${(236 + s * b).toFixed(1)}`;
+  };
+  const run = (a: number, b: number, from: number, to: number) => Array.from({ length: to - from }, (_, i) => tick(from + i, a, b)).join("");
+  return <>
+    <path className="ink-s" strokeWidth="3" d={run(172, 206, 41, 108)} />
+    <path className="hot-s late" strokeWidth="7" d={run(96, 206, 0, 41)} />
+  </>;
+};
+
+/* in PROJECTS order; PNWER, first, shows its own published dashboard */
+const PLATES: (Plate | null)[] = [
+  null,
+  { tone: "paper", say: `The top 1% of ${nf.format(data.kpi.providers)} providers received ${Math.round(data.kpi.top1 * 100)}% of the payments`, from: "Lorenz curve · data.json", draw: Lorenz },
+  { tone: "hot", tall: true, say: "One cell, a thousand trips. The 91 light ones were filtered out", from: "2,847,234 in · 2,756,432 kept", draw: Trips },
+  { tone: "ink", say: "61 days of sessions: with a cart above the line, with a purchase below. Red is Nov 14–17", from: "sessions_daily.csv", draw: Gap },
+  { tone: "paper", say: `Brazil, drawn by ${nf.format(data.olist.rows)} geolocation rows`, from: "olist_geolocation_dataset.csv", draw: Brazil },
+  { tone: "hot", tall: true, say: "17,969 trades, one tick each, no gaps", from: "trade-ID gap tracking", draw: Trades },
+  { tone: "ink", say: "Write rate at 100, 500, 1,000, 3,000 and 5,000 rows a batch. Production stopped at the red one", from: "ARCHITECTURE.md · approx., local MySQL", draw: Batches },
+  { tone: "paper", say: "One tick, one second: 108 before, 41 after", from: "median story latency", draw: Seconds },
+];
+export const hasPlate = (i: number) => !!PLATES[i];
+export const plateNote = (i: number) => PLATES[i] && `${PLATES[i]!.say} · ${PLATES[i]!.from}`;
+
+export const EvidencePlate = memo(({ i }: { i: number }) => {
+  const p = PLATES[i]!;
+  return <span className={`ev ev-${p.tone}`}>
+    <svg viewBox={p.tall ? "0 0 400 480" : "0 0 600 480"} aria-hidden="true">{p.draw()}</svg>
+    <span className="ev-c" aria-hidden="true"><b>{p.say}</b><span>{p.from}</span></span>
+  </span>;
+});

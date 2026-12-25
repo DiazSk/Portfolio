@@ -175,7 +175,7 @@ const Credits = () => {
         <p className="k1-now"><b>{clock.format(now).replace(/ (\w+)$/, "")}</b> {clock.formatToParts(now).find(p => p.type === "timeZoneName")?.value} · Seattle</p>
       </div>
       <div className="k1-end">
-        <span>© 2026 Zaid Shaikh</span>
+        <span>© 2026 Zaid Shaikh<br />Footballers and fans: Microsoft Rocketbox</span>
         <em aria-hidden>Fin.</em>
       </div>
     </footer>

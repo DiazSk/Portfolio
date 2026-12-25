@@ -185,9 +185,9 @@ export const Nav = ({
       const y = el.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
       history.replaceState(null, "", `#${to}`);
-      /* the tall, scroll-driven sections open blank at their very top: as the cover dissolves, the page glides a short
+      /* Measured and Beyond open blank at their very top: as the cover dissolves, the page glides a short
          way in, so the section's first lines write themselves on arrival instead of waiting for the first wheel */
-      if (!reduced() && el.offsetHeight > window.innerHeight * 1.5) later(() => glide.to(y + window.innerHeight * .38), OUT - 160);
+      if (!reduced() && (to === "proof" || to === "beyond")) later(() => glide.to(y + window.innerHeight * .38), OUT - 160);
     }
   };
   /* the bar follows the page: it slides away while you scroll down and comes back the moment you scroll up.
