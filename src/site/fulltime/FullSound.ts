@@ -6,8 +6,8 @@ export const match = (s: Sounds) => {
   const shout = (hz: [number, number], len: number, vol: number, rise: number) => { for (const [f, q] of [[1, 1], [1.6, 0.6], [2.5, 0.35]]) s.puff(hz[0] * f, len, vol * q, hz[1] * f, 1.6, "bandpass", { rise, wet: 0.5, pan: (f - 1.6) * 0.4 }); };
   let step = 0;
   const night = (i: number, w: number) => { if (i % 32 === 0) { const c = [[110, 164.8, 261.6], [87.3, 130.8, 220], [98, 146.8, 246.9], [82.4, 123.5, 196]][(i / 32) % 4]; s.voice(c, 4.6, 0.11, [420, 900], "sawtooth", { wait: w, rise: 1.3, wet: 0.5 }); } if ((i * 7) % 5 < 2) s.tone(NOTES[(i * 3 + (i >> 3)) % 10], 1.1, 0.05, NOTES[(i * 3 + (i >> 3)) % 10], "sine", { wait: w, pan: Math.sin(i * 1.3) * 0.7, wet: 0.7 }); };
-  /* three syllables and three claps, from every side of the ground */
-  const SAY: [number, number, number, number][] = [[0, 480, 900, 1], [0.36, 760, 1250, 0.95], [0.72, 430, 820, 1.15]];
+  /* "one more kick": three syllables and three claps, from every side of the ground */
+  const SAY: [number, number, number, number][] = [[0, 620, 1190, 1], [0.36, 480, 850, 0.95], [0.72, 400, 1900, 1.15]];
   const chant = (vol: number, n = 2, wait = 0) => { for (let r = 0; r < n; r++) { const w = wait + r * 2.3; for (const [t, a, b, v] of SAY) { for (const [f, q] of [[a, 1], [b, 0.6], [2500, 0.12]]) s.puff(f, 0.26, vol * v * q, f * 0.94, 4, "bandpass", { wait: w + t, rise: 0.05, wet: 0.55 }); for (let k = 0; k < 5; k++) { const f = (t > 0.7 ? 128 : 144) + k * 13 + Math.random() * 8; s.voice([f, f * 2.006], 0.24, vol * 0.11, [b * 1.5, a], "sawtooth", { wait: w + t, rise: 0.05, wet: 0.55, pan: k / 2.5 - 0.8 }, undefined); } } for (const t of [1.2, 1.5, 1.8]) for (let k = 0; k < 4; k++) s.puff(1250 + Math.random() * 700, 0.035, vol * 0.5, 800, 0.8, "bandpass", { wait: w + t + Math.random() * 0.035, pan: Math.random() * 1.8 - 0.9, wet: 0.6 }); } };
   return {
     chant,
