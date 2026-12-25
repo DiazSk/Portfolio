@@ -36,7 +36,7 @@
 .tw-why{border-top:2px solid var(--ink);padding-top:1.8cqh;font:400 min(1.72cqw,3.1cqh)/1.22 var(--serif);text-wrap:pretty}
 @media (max-width:760px){
   .tw{padding:0 14px 12px;grid-template-rows:auto auto auto auto;align-content:start;gap:0;overflow:auto}
-  .tw-top{height:46px;font-size:11px}
+  .tw-top{height:48px;font-size:12px}.tw-top button{min-height:44px}
   .tw-pick b{font-size:25px}
   .tw-pick button{padding:10px}
   .tw-pick span{font-size:12.5px;margin-top:6px}

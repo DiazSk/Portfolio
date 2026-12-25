@@ -78,7 +78,7 @@
 
 /* the top row keeps room for the bar so 01 WORK never runs under CLOSE */
 .na-row:first-child{min-height:calc(16vh + 96px)}
-@media (max-width:760px){.na-row:first-child{min-height:0}}
+@media (max-width:760px){.na-row:first-child{min-height:178px}}
 
 /* the cover dissolves (with a breath of lift) onto the destination, instead of cutting away */
 .na-ov.na-fade{opacity:0;transform:translateY(-1.5%);transition:opacity 520ms var(--u-out),transform 520ms var(--u-out)}

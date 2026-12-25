@@ -82,7 +82,7 @@ export const makeGlobe = (land: HTMLCanvasElement, over: HTMLCanvasElement) => {
     g.beginPath(); g.arc(cx, cy, limb, 0, 7); g.strokeStyle = `rgba(${PAPER},.3)`; g.lineWidth = 1; g.stroke();
     /* range rings, true circles on the sphere, and the pulse itself */
     const ring = (a: number) => Array.from({ length: 121 }, (_, i) => { const b = i * 3 * R; return put(along(add(mul(N0, Math.cos(b)), E0, Math.sin(b)), a)); });
-    g.font = `600 ${phone ? 11 : Math.max(12, w * 0.0084)}px "Martian Mono",monospace`; g.textAlign = "left";
+    g.font = `600 ${phone ? 12 : Math.max(12, w * 0.0084)}px "Martian Mono",monospace`; g.textAlign = "left";
     for (let km = 2500; km <= 12500; km += 2500) {
       const a = km / EARTH; run(ring(a), `rgba(${PAPER},${W > a ? 0.34 : 0.13})`, 1, 0.25);
     }

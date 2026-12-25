@@ -71,7 +71,7 @@ export const Darkroom = () => {
       </article>)}
       <div className="hm-over" ref={over} aria-hidden="true"><i /><i /><span className="hi">what it read</span><span className="lo">what it was</span></div>
       <div className={`hm-b hm-end${is(END)}`} onFocus={() => go.current(END)}>
-        <p className="hm-act"><a href={`mailto:${EMAIL}`}>Email me</a><a href={DASH} target="_blank" rel="noopener noreferrer">Query 9.66M rows in your browser</a></p>
+        <p className="hm-act"><a href={`mailto:${EMAIL}`}>Email me</a><a href={DASH} target="_blank" rel="noopener noreferrer">Query 9.66M rows<span className="hm-g"> in your browser</span></a></p>
         <dl>{FACTS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
     </div>

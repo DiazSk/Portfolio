@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Darkroom } from "./Darkroom";
 import { Work } from "./Work";
 import { Stack } from "./Stack";
@@ -15,6 +16,7 @@ import "./Unified.css";
    owned by the page; about a third less scroll; and the email copies on a single click. */
 export const PortfolioUnified = () => {
   useGlide();
+  const [side, setSide] = useState(false); /* they would rather stay sideways */
   return <main className="uni">
       <Darkroom />
       <Work />
@@ -23,5 +25,7 @@ export const PortfolioUnified = () => {
       <OffTheClock />
       <FullTimeGate />
       <Contact />
+      {/* a phone on its side is too short for scenes made to fill a screen: say so once, and let them carry on if they like. Shown by CSS alone */}
+      {!side && <div className="u-turn"><p>Turn your phone <em>upright.</em></p><button type="button" onClick={() => setSide(true)}>Stay sideways</button></div>}
     </main>;
 };

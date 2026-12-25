@@ -82,40 +82,52 @@
 .nw-end{position:absolute;z-index:3;left:3vw;right:3vw;top:calc(var(--bar) + 4vh);display:flex;justify-content:space-between;align-items:flex-end;opacity:0;pointer-events:none}
 .nw-end p:first-child{font-size:min(11.4vw,25vh)}
 .nw-end p + p{max-width:21ch;font-size:clamp(17px,1.2vw,24px);line-height:1.35;padding-bottom:1.4vh}
+.nw-all{padding:0}
 .nw.far .nw-card{cursor:pointer}
 .nw.far .nw-card *{pointer-events:none}
 .nw.far .nw-card:hover{outline:14px solid var(--hot)}
 
+@media (min-width:761px){.nw-all{display:none}}
 @media (max-width:760px){
   .nw{--bar:48px}
   .nw-chips{display:none}
   .nw-bar{padding:0 16px}
   .nw-intro{padding:var(--bar) 16px 0;align-items:flex-end;padding-bottom:9vh}
-  .nw-intro h2{font-size:31vw}
+  .nw-intro{--h:min(31vw,17.5svh)}
+  .nw-intro h2{font-size:var(--h)}
   .nw-intro h2 span + span{margin-left:0}
-  .nw-intro figure{right:16px;top:calc(var(--bar) + 20px);height:46vh}
-  .nw-card{grid-template-columns:minmax(0,1fr);grid-template-rows:36% minmax(0,1fr)}
+  .nw-intro figure{left:16px;right:16px;top:calc(var(--bar) + 16px);height:calc(91svh - var(--bar) - 16px - 2.76*var(--h));aspect-ratio:auto}
+  .nw-intro figure img{object-position:50% 30%}
+  .nw-card{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   .nw-fig{order:-1}
   .nw-card.flip .nw-txt{order:0}
-  .nw-txt{padding:16px 18px 10px}
-  .nw-txt h3{font-size:30px;margin-top:12px}
-  .nw-num{height:auto;font-size:min(calc(96cqw / var(--w)),25cqh)}
+  .nw-txt{padding:14px 18px 0}
+  .nw-txt h3{font-size:30px;margin-top:10px}
+  .nw-num{height:auto;margin-top:18px;font-size:min(calc(92cqw / var(--w)),24cqh)}
   .nw-num.c + .nw-lead{margin-top:30px}
   .nw-lead{font-size:19px;margin-top:20px}
   .nw-rest{font-size:12px;margin-top:6px}
-  .nw-txt .nw-dec{padding:10px 0 12px}
+  .nw-txt .nw-dec{margin-top:16px;padding:12px 0 14px}
   .nw-dl{font-size:14px;grid-template-columns:56px 1fr}
   .nw-dl .o{display:none}
-  .nw-ask{font-size:16px;margin-top:10px}
-  .nw-foot{margin:0 -18px -10px}
+  .nw-ask{font-size:17px;margin-top:12px}
+  .nw-foot{margin:0 -18px}
   .nw-foot a{min-height:52px;padding:0 18px;font-size:20px}
   .nw-fig .ev{padding-top:12px}
-  .nw-fig .ev-c{padding:4px 16px 12px;font-size:11px}
+  .nw-fig .ev-c{padding:4px 16px 12px;font-size:12px}
   .nw-fig .ev-c span{display:none}
-  .nw-end{left:16px;right:16px;top:calc(var(--bar) + 18px);display:block}
-  .nw-end p:first-child{font-size:17.4vw}
-  .nw-end em{display:block;white-space:nowrap}
+  /* pulled back, eight cards are too small to read on a phone: the same eight results, as a list */
+  .nw-end{inset:var(--bar) 0 0;padding:18px 16px 10px;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--paper)}
+  .nw-end p:first-child{font-size:min(13.4vw,8.4svh)}
+  .nw-all{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:14px;list-style:none;border-top:2px solid var(--ink)}
+  .nw-all li{flex:1;min-height:44px;border-bottom:1px solid var(--rule)}
+  .nw-all button{display:flex;justify-content:space-between;align-items:center;width:100%;height:100%;font-weight:900;font-variation-settings:"wdth" 62;font-size:min(6.2vw,3.8svh);line-height:1;text-transform:uppercase;text-align:left}
+  .nw-all b{font-size:1.5em;text-transform:none;color:var(--hot);letter-spacing:-.01em}
+  .nw.far .nw-end{pointer-events:auto}
   .nw-end p + p,.nw-hud span{display:none}
 }
+
+/* a short phone: the chart keeps its room, the footnote gives way */
+@media (max-width:760px) and (max-height:640px){.nw-rest{display:none}.nw-txt h3{font-size:25px}.nw-num{margin-top:12px;font-size:min(calc(92cqw / var(--w)),20cqh)}.nw-lead{margin-top:14px;font-size:17px}.nw-num.c + .nw-lead{margin-top:24px}.nw-txt .nw-dec{margin-top:12px;padding:10px 0 12px}}
 
 .nw-fig .ev-c > *{min-width:0;overflow-wrap:anywhere}

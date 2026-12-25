@@ -11,10 +11,10 @@ type V3 = [number, number, number];
 type Room = { txt: [string, boolean, boolean?][]; w: number; h: number; ax: number; ay: number; mw: number; mh: number; may: number; paper: V3; shade: V3; glow: V3; col: V3; col2: V3; amb: V3; key: V3; metal: number };
 const INK: V3 = [.05, .047, .045], PAPER: V3 = [.953, .918, .859], RED: V3 = [1, .29, .165];
 const ROOMS: Room[] = [
-  { txt: [["120M+", false]], w: .87, h: .5, ax: 0, ay: .22, mw: .9, mh: .3, may: .32, paper: INK, shade: [.22, .1, .08], glow: [2.5, .8, .55], col: [1, .25, .13], col2: [1, .25, .13], amb: [.42, .16, .12], key: [1.25, .95, .85], metal: .3 },
-  { txt: [["0", false]], w: .4, h: .76, ax: .6, ay: -.02, mw: .6, mh: .42, may: .31, paper: PAPER, shade: [.74, .7, .67], glow: [1.03, 1.02, 1], col: [.06, .052, .05], col2: [.06, .052, .05], amb: [.24, .215, .19], key: [1, .95, .88], metal: .75 },
-  { txt: [["41%", false]], w: .62, h: .4, ax: -.3, ay: .06, mw: .88, mh: .27, may: .22, paper: RED, shade: [.62, .5, .48], glow: [1.06, 1.06, 1.06], col: [.95, .91, .85], col2: [.95, .91, .85], amb: [.62, .47, .42], key: [1.02, .98, .93], metal: .08 },
-  { txt: [["2", false, true], ["/", true], ["5", false]], w: .56, h: .56, ax: .38, ay: .14, mw: .88, mh: .3, may: .32, paper: INK, shade: [.22, .1, .08], glow: [2.5, .8, .55], col: [.95, .9, .83], col2: [1, .25, .13], amb: [.44, .24, .2], key: [1.12, .98, .9], metal: .14 },
+  { txt: [["120M+", false]], w: .87, h: .5, ax: 0, ay: .22, mw: .9, mh: .3, may: .27, paper: INK, shade: [.22, .1, .08], glow: [2.5, .8, .55], col: [1, .25, .13], col2: [1, .25, .13], amb: [.42, .16, .12], key: [1.25, .95, .85], metal: .3 },
+  { txt: [["0", false]], w: .4, h: .76, ax: .6, ay: -.02, mw: .6, mh: .26, may: .29, paper: PAPER, shade: [.74, .7, .67], glow: [1.03, 1.02, 1], col: [.06, .052, .05], col2: [.06, .052, .05], amb: [.24, .215, .19], key: [1, .95, .88], metal: .75 },
+  { txt: [["41%", false]], w: .62, h: .4, ax: -.3, ay: .06, mw: .88, mh: .19, may: .24, paper: RED, shade: [.62, .5, .48], glow: [1.06, 1.06, 1.06], col: [.95, .91, .85], col2: [.95, .91, .85], amb: [.62, .47, .42], key: [1.02, .98, .93], metal: .08 },
+  { txt: [["2", false, true], ["/", true], ["5", false]], w: .56, h: .56, ax: .38, ay: .14, mw: .8, mh: .24, may: .3, paper: INK, shade: [.22, .1, .08], glow: [2.5, .8, .55], col: [.95, .9, .83], col2: [1, .25, .13], amb: [.44, .24, .2], key: [1.12, .98, .9], metal: .14 },
 ];
 const D = 12, GAP = 30, FOC = 1 / Math.tan(20 * Math.PI / 180), HEAD = 18;
 const SRC = { l: "/assets/site/darkroom/glass-l.webp", r: "/assets/site/darkroom/glass-r.webp", wide: ["/assets/site/darkroom/tray-blank.webp", "/assets/site/darkroom/tray-full.webp", "/assets/site/darkroom/end.webp"], tall: ["/assets/site/darkroom/tray-blank-tall.webp", "/assets/site/darkroom/tray-full-tall.webp", "/assets/site/darkroom/end-tall.webp"] };
@@ -28,7 +28,7 @@ const rng = (s: number) => () => { s = (s * 1664525 + 1013904223) >>> 0; return 
 type Glyph = { pts: Float32Array; mask: HTMLCanvasElement; box: [number, number]; w: number; hole: [number, number, number]; area: number };
 const glyph = (R: Room, seed: number, cut: boolean): Glyph => {
   const cap = 300, pad = 90, AIR = cap * .07, m = document.createElement("canvas").getContext("2d")!;
-  const font = (serif: boolean) => serif ? `italic 400 ${cap * 1.28}px "Instrument Serif", Georgia, serif` : `900 extra-condensed ${cap / .686}px Archivo, "Arial Narrow", sans-serif`;
+  const font = (serif: boolean) => serif ? `italic 400 ${cap * 1.28}px "Instrument Serif", Georgia, serif` : `900 ${cap / .686}px "Archivo X", "Arial Narrow", sans-serif`;
   let x = 0; const at = R.txt.map(([s, serif]) => { m.font = font(serif); const M = m.measureText(s); if (!serif) { const o = x; x += M.width; return o; }
     /* the slash leans out of its own box: place it by its ink, with clear air either side, so it touches neither digit */
     const o = x + AIR + M.actualBoundingBoxLeft; x = o + M.actualBoundingBoxRight + AIR; return o; });
@@ -98,7 +98,7 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
   /* the liquid */
   const SW = 480, SH = 300, fb = [0, 1].map(() => { const t = gl.createTexture()!, f = gl.createFramebuffer()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, SW, SH, 0, gl.RGBA, gl.HALF_FLOAT, null); par(gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; }); let flip = 0;
 
-  let W = 1, H = 1, k0 = 1, tall = false, q = 0, hold = 0, t = 0, on = true, grown = 0, sent = false, touchy = false;
+  let W = 1, H = 1, k0 = 1, tall = false, q = 0, hold = 0, t = 0, on = true, grown = 0, sent = false, touchy = false, roomed = false;
   let mx = .5, my = .4, pmx = .5, pmy = .4, moved = 0, lx = -.45, ly = .6, still = 9;
   type Place = { c: V3; s: number; r: number; stop: [number, number]; hole: V3; hr: number }; const pl: Place[] = [];
   const place = () => { /* hang every number so the camera leaves one hole already lined up with the next */
@@ -107,7 +107,7 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
   };
   const size = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const was = tall; W = r.width; H = r.height; tall = W < H; const d = Math.min(devicePixelRatio || 1, tall ? 2 : 1.75, Math.sqrt(4.2e6 / (W * H))) * k0; cv.width = Math.round(W * d); cv.height = Math.round(H * d); if (was !== tall || !tx.size) { const s = tall ? SRC.tall : SRC.wide; tex(s[0]); tex(s[1]); } place(); };
   size();
-  Promise.all([document.fonts.load('900 extra-condensed 100px Archivo', "0"), document.fonts.load('italic 400 100px "Instrument Serif"', "/")]).catch(() => {}).then(build);
+  Promise.all([document.fonts.load('900 100px "Archivo X"', "0"), document.fonts.load('italic 400 100px "Instrument Serif"', "/")]).catch(() => {}).then(build);
   const bind = (u: number, x: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); };
   const f1 = (u: Record<string, WebGLUniformLocation>, k: string, v: number) => { if (u[k]) gl.uniform1f(u[k], v); };
   const f3 = (u: Record<string, WebGLUniformLocation>, k: string, v: number[]) => { if (u[k]) gl.uniform3f(u[k], v[0], v[1], v[2]); };
@@ -138,7 +138,7 @@ export const shoot = (cv: HTMLCanvasElement, o: { onReady: () => void }): Shot |
     const seen = (z: number, lens: number[]): [number, number] => { const w = cl((1 / z - 1 / zmax) / (1 - 1 / zmax)); return [(lens[0] - .5) * w * z / span[0] * 2, -(lens[1] - .5) * w * z / span[1] * 2]; }; /* where the lens is on screen: the room behind it stays centred in it */
     const ctr = q < 1 ? seen(zin, R.in.l) : q > 5 ? seen(zout, R.end.r) : [0, 0];
     /* the room */
-    if (q > .12 && q < 5.93 && pl.length) {
+    if ((q > .12 || !roomed) && q < 5.93 && pl.length) { roomed = true; /* once behind the photograph too, so the first scroll does not wait for the graphics card */
       const c = camera(), zs = q > 5 ? zout / zmax : 1, roll = Math.sin(c.k * Math.PI) * (c.leg ? (c.leg % 2 ? .1 : -.1) : .03); const tlx = touchy ? -.45 + Math.sin(t * .4) * .3 : (mx - .5) * 1.7, tly = touchy ? .55 : (.5 - my) * 1.5 + .25; lx = mix(lx, tlx, 1 - Math.exp(-dt * 4)); ly = mix(ly, tly, 1 - Math.exp(-dt * 4));
       const near = 1 - Math.sin(c.k * Math.PI), C: V3 = [c.c[0] + lx * .22 * near, c.c[1] + (ly - .3) * .14 * near, c.c[2]], cr = Math.cos(roll), sr = Math.sin(roll), foc: [number, number] = [FOC * H / W, FOC];
       const cam = (u: Record<string, WebGLUniformLocation>) => { f3(u, "cam", C); gl.uniform2f(u.foc, foc[0], foc[1]); gl.uniform2f(u.rot, cr, sr); gl.uniform2f(u.ctr, ctr[0], ctr[1]); f1(u, "zs", zs); gl.uniform2f(u.light, lx, ly); f1(u, "t", t); };

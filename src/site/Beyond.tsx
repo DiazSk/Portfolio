@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { steady } from "./gpu";
+import { rest, steady } from "./gpu";
 import { glide } from "./Scroll";
 import type { Row } from "./beyond/Dominoes";
 import "./Beyond.css";
@@ -8,9 +8,9 @@ import "./Beyond.css";
    it. Out there it is one long day, and each number proves itself: 87 dominoes go down, two products sail, 63 sheets line up, and the last
    one is the frame rate of the world you are standing in. The sun is yours to move. After Nancy Holt's Sun Tunnels.
    The words are here; the world is beyond/Desert.ts (one WebGL2 shader, no library) and beyond/Dominoes.ts (the chain, simulated), and neither
-   is fetched until a visitor is a screen and a half away. No WebGL, or reduced motion: the same words and numbers, standing still. */
+   is fetched until a visitor is four screens away. No WebGL, or reduced motion: the same words and numbers, standing still. */
 const MAIN = ["Medicare Gap Analyzer", "NYC Taxi Lakehouse", "Funnel Lakehouse", "Olist Warehouse", "Crypto Analyzer"];
-const A = ({ h, children }: { h: string; children: string }) => <a href={h} target="_blank" rel="noopener noreferrer">{children}<i aria-hidden="true"> ↗</i></a>;
+const A = ({ h, children }: { h: string; children: string }) => <a href={h} target="_blank" rel="noopener noreferrer">{children}<i aria-hidden="true"> ↗︎</i></a>;
 type Role = { role: ReactNode; n: string; line: ReactNode; by: ReactNode; status: string; open?: boolean };
 const ROLES: Role[] = [
   { role: <>AI / LLM <em>engineering</em></>, n: "87", line: <><b>87 of 88 requests</b> were making a model call nobody asked for. I found it in the traces and took it out. The one still standing was clean.</>, by: <A h="https://github.com/DiazSk/tripmate">TripMate</A>, status: "Shipped" },
@@ -51,18 +51,18 @@ export const Beyond = () => {
   useEffect(() => { if (!flat) return; let n = 0, t0 = 0, raf = requestAnimationFrame(function f(t) { t0 ||= t; if (t - t0 > 900) { setHz(String(Math.round(n * 1000 / (t - t0)))); return; } n++; raf = requestAnimationFrame(f); }); return () => cancelAnimationFrame(raf); }, [flat]);
   useEffect(() => {
     const el = root.current!, s0 = st.current!; if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setFlat(true); return; }
-    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./beyond/Desert"), import("./beyond/Dominoes")]).then(async ([d, o]) => { if (!gone) await begin(d, o); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 150% 0px" }); io.observe(el);
+    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./beyond/Desert"), import("./beyond/Dominoes")]).then(async ([d, o]) => { if (!gone) await begin(d, o); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 400% 0px" }); io.observe(el);
     const begin = async ({ AT, DAY, desert }: typeof import("./beyond/Desert"), { row }: typeof import("./beyond/Dominoes")) => {
     const canvas = cv.current!;
     /* a phone can take the graphics away from a page in the background: start again on a fresh canvas, twice at most */
     const lost = () => { if (gone) return; if (life < 2) { setReady(false); setLife(life + 1); } else setFlat(true); }; canvas.addEventListener("webglcontextlost", lost);
-    const D = await desert(canvas, MAIN, ROLES.map((r, i) => i === 3 ? "–" : r.n), () => setReady(true)); if (gone) { D?.stop(); return; } if (!D) { setFlat(true); return; } const pace = steady(D.sharp);
-    let raf = 0, last = 0, q = 0, seen = -1, mx = 0, my = 0, ex = 0, ey = 0, t = 0, n = 0, t0 = 0, told = "", lo = -.9, bs = 0, gs = 0, push = 0, drag = 0, grip = false, set: Row | null = null, was = false, F = 0, day = 0, light = false; const hist: number[] = [];
+    const D = await desert(canvas, MAIN, ROLES.map((r, i) => i === 3 ? "–" : r.n), () => setReady(true)); if (gone) { D?.stop(); return; } if (!D) { setFlat(true); return; } let pace = steady(D.sharp);
+    let raf = 0, last = 0, q = 0, seen = -1, mx = 0, my = 0, ex = 0, ey = 0, t = 0, n = 0, t0 = 0, told = "", lo = -.9, bs = 0, gs = 0, push = 0, drag = 0, grip = false, set: Row | null = null, was = false, F = 0, day = 0, light = false, early = 0, best = 99; /* out of sight: one frame to wake the card, three to time it, so a slow machine arrives already at the right sharpness */ void rest(el).then(() => { early = 4; }); const hist: number[] = [];
     const key = (i: number, tall: boolean) => { /* camera at each stop: in the pipe, at its mouth, then one per number */
       if (i === 0) return { p: [0, 1.42, 33], y: 0, x: 0, f: .62 }; if (i === 1) return { p: [0, 1.5, 7.5], y: 0, x: 0, f: .62 };
       const a = AT[i - 2], up = i === 2 ? (tall ? 2.1 : 1.85) : .62; return tall ? { p: [a[0] - .25, up, a[1] + 17], y: 0, x: .035, f: .5 } : { p: [a[0] - 2.75, up, a[1] + 11.2], y: 0, x: .035, f: .5 }; };
     const tick = (ms: number) => {
-      raf = requestAnimationFrame(tick); const gap = ms - last, dt = Math.min(.05, gap / 1000 || .016); last = ms; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { t0 = 0; return; } t += dt; pace(gap);
+      raf = requestAnimationFrame(tick); const gap = ms - last, dt = Math.min(.05, gap / 1000 || .016); last = ms; let probe = 0; const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { t0 = 0; if (!early) return; early--; probe = performance.now(); } else { early = 0; pace(gap); } t += dt;
       const to = cl(-r.top / (r.height - innerHeight)) * (STOPS - 1); q += (to - q) * (1 - Math.exp(-dt * (glide.smooth ? 22 : 7))); if (Math.abs(to - q) < 1e-4) q = to;
       const tall = r.width < 761, i = Math.min(STOPS - 2, Math.floor(q)), f = q - i, e = i < 1 ? f : sm((f - .13) / .74), a = key(i, tall), b = key(i + 1, tall), k = 1 - Math.exp(-dt * 4), pq = cl(q - 2, 0, 3), pi = Math.min(2, Math.floor(pq)), pe = sm((pq - pi - .28) / .44); ex += (mx - ex) * k; ey += (my - ey) * k;
       const L = (x: number, y: number) => x + (y - x) * e; let z = L(a.p[2], b.p[2]); const x = i > 1 ? a.p[0] + (b.p[0] - a.p[0]) * sm((e - .38) / .62) : i === 1 ? (b.p[0] - a.p[0]) * sm((e - .5) / .5) : 0; const bump = i > 1 ? Math.sin(e * Math.PI) : 0; z += 0;
@@ -72,6 +72,7 @@ export const Beyond = () => {
       day = last5 * sm((arc - .2) / .6); const lit = day > .55; if (lit !== light) { light = lit; el.classList.toggle("day", lit); } const C = DAY[pi].map((c, j) => c.map((v, m) => { const x = v + (DAY[pi + 1][j][m] - v) * pe; return x + (DAY[0][j][m] - x) * day; })).flat();
       if (!set || was !== tall) { was = tall; set = row(PATH.map(([x, z]) => [AT[0][0] + x * (tall ? .42 : 1) + (tall ? .1 : 0), AT[0][1] + (tall ? 1 + (z - 1) * 1.15 : z)])); } if (q > 1.7 && q < 2.9) { set.push(); set.run(dt); } else if (q < 1.45 || q > 3) set.reset(); if (q > 3.7 && q < 4.6) F += dt * 27; else if (q < 3.4 || q > 5) F = q > 4.6 ? 90 : 0;
       D.frame({ sr: R, boat: tall ? [-1.55, 5.6] : [-4.1, 3.4], sk: [0, 1, 2, 3].map(j => j ? 5.5 * (1 - sm((q - j - 1.34) / .5)) : 0).concat(0, 1.9 * (1 - sm((q - 2.5) / .36))), day: C, sun: [az, elev], row: q < 2.9 ? set : null, me: tall ? [-2.35, 1.9] : [-5.4, 1.5], ray: C.slice(30, 33).map(v => v * (q < 1.2 ? .9 : .8)), wet: sm((q - 2.42) / .42) * (1 - sm((q - 3.25) / .4)), F: Math.min(F, 90), lum: .25 + .75 * sm(q), p: [x + ex * .22, L(a.p[1], b.p[1]) + bump * .35 + Math.sin(t * .5) * .012, z], look: [(grip ? 0 : -ex * .05) - (i > 1 ? Math.sin(e * Math.PI * 2) * .05 : 0), L(a.x, b.x) - ey * .025], fov: L(a.f, b.f), shift: tall && q > 1 ? .5 * sm(q - 1) : 0, t, who: Math.max(0, Math.min(3, Math.round(q - 1.6))) });
+      if (probe) { D.sync(); if (early < 3) best = Math.min(best, performance.now() - probe); if (!early && best > 10) pace = steady(D.sharp, Math.max(.35, Math.sqrt(9 / best))); }
       const near = Math.round(q), off = Math.abs(q - near); s0.style.setProperty("--k", String(1 - cl((off - .16) / .16))); if (near !== seen) { seen = near; setAt(near); }
       n++; if (!t0) { t0 = ms; n = 0; } else if (ms - t0 > 500) { const v = n * 1000 / (ms - t0); t0 = ms; n = 0; hist.push(v); if (hist.length > 6) hist.shift(); const s = String(Math.round([...hist].sort((a, b) => a - b)[hist.length >> 1])); if ((q < 4.3 || !told) && s !== told && hist.length > 4) { told = s; D.cell(3, s); } }
     };

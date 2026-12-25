@@ -156,7 +156,8 @@ export const Work = () => {
             );
           })}
         </div>
-        <div className="nw-end"><p className="nw-disp">Eight systems, <em>one line.</em></p><p>Seven of the eight repos are public. Pick any result to go back to it.</p></div>
+        <div className="nw-end"><p className="nw-disp">Eight systems, <em>one line.</em></p><p>Seven of the eight repos are public. Pick any result to go back to it.</p>
+          <ol className="nw-all">{PROJECTS.map((q, i) => <li key={q.short}><button type="button" onClick={() => jump(i + 1)}>{CHIP[i]}<b>{show(i, 1)}{parts[i].unit}</b></button></li>)}</ol></div>
       </div>
     </section>
   );

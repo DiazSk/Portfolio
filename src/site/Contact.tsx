@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { breathe, steady } from "./gpu";
+import { breathe, rest, steady } from "./gpu";
 import { glide } from "./Scroll";
 import type { Fleet } from "./contact/Cars";
 import type { V3 } from "./contact/Plane";
@@ -8,9 +8,10 @@ import "./Contact.css";
 /* 05 · CONTACT. "This page is a letter." The page is one sheet of paper. It folds itself into a plane, a city pops up out of the page behind it
    with the visitor's company on a roof, you throw it down the avenue, and it lands in Seattle, on the address. Scrolling does the same thing for anyone who would rather not play.
    The words and the form are here and work on their own; the plane and the city are contact/*.ts (WebGL2, no library, no model files), fetched when a visitor is a
-   screen and a half away. Reduced motion: the letter, then the finished skyline as a still. No WebGL: the same on plain red. */
+   few screens away. Reduced motion: the letter, then the finished skyline as a still. No WebGL: the same on plain red. */
 const EMAIL = "zaid07sk@gmail.com", RESUME = "/Zaid-Shaikh-Resume.pdf", LINKS = [["LinkedIn", "https://www.linkedin.com/in/zaidshaikhengineer"], ["GitHub", "https://github.com/DiazSk"]];
 const copy = async (s: string) => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement("textarea"); t.value = s; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; } };
+const TAP = matchMedia("(pointer:coarse)").matches; /* the word on the button */
 const clock = () => new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (t: number) => { t = cl(t); return t * t * (3 - 2 * t); }, mx = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
@@ -20,7 +21,7 @@ export const Contact = () => {
   useEffect(() => { const t = setInterval(() => setTime(clock()), 20000); return () => clearInterval(t); }, []);
   useEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches; if (still) setFlat(true);
-    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./contact/City"), import("./contact/Plane")]).then(async ([c, p]) => { const fleet = await c.cars(); if (!gone) await begin(c, p, fleet); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 150% 0px" }); io.observe(root.current!);
+    let gone = false, stop = () => {}; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); Promise.all([import("./contact/City"), import("./contact/Plane")]).then(async ([c, p]) => { const fleet = await c.cars(); if (!gone) await begin(c, p, fleet); }).catch(() => { if (!gone) setFlat(true); }); }, { rootMargin: "-2px 0px 320% 0px" }); io.observe(root.current!);
     const begin = async ({ city }: typeof import("./contact/City"), { cross, sheet, unit }: typeof import("./contact/Plane"), fleet: Fleet) => {
     /* a phone can take the graphics away from a page in the background: start again on fresh canvases, twice at most */
     const both = [cv.current, bg.current].filter(c => !!c), lost = () => { if (gone) return; if (life < 2) setLife(life + 1); else setFlat(true); }; if (!still) both.forEach(c => c.addEventListener("webglcontextlost", lost));
@@ -64,6 +65,7 @@ export const Contact = () => {
     const up = (e: PointerEvent) => { if (!held) return; const q = xy(e), a = track[0], d = Math.max(.016, (q.t - a.t) / 1000), still = q.t - track[track.length - 1].t > 120; send(still ? 0 : (q.x - a.x) / d, still ? 0 : (q.y - a.y) / d); }, no = () => { held = null; }, key = (e: MouseEvent) => { if (e.detail === 0) go.current("throw"); };
     gr.addEventListener("pointerdown", dn); gr.addEventListener("pointermove", mv); gr.addEventListener("pointerup", up); gr.addEventListener("pointercancel", no); gr.addEventListener("click", key);
     const ro = new ResizeObserver(() => { G.size(); C.size(); if (fold) G.print(page.current!); }); ro.observe(cv.current!); document.fonts.ready.then(async () => { names(); await breathe(); if (!gone) G.print(page.current!); }); raf = requestAnimationFrame(tick); if (early.current) go.current("fold");
+    void rest(el).then(async () => { const idle = () => !gone && !auto && fold === 0; if (!idle()) return; C.frame({ fold: 1, fly: .5, t: 0, px: 0, py: 0, f: [1, 0, 0], u: [0, 1, 0], s: .1, base: .4 }); await breathe(); if (!idle()) return; G.frame(.5, P); G.clear(); });
     stop = () => { both.forEach(c => c.removeEventListener("webglcontextlost", lost)); cancelAnimationFrame(raf); ro.disconnect(); gr.removeEventListener("pointerdown", dn); gr.removeEventListener("pointermove", mv); gr.removeEventListener("pointerup", up); gr.removeEventListener("pointercancel", no); gr.removeEventListener("click", key); };
     };
     return () => { gone = true; io.disconnect(); stop(); };
@@ -81,7 +83,7 @@ export const Contact = () => {
     {!flat && <button ref={grip} type="button" className="ti-grip" aria-label="Throw the plane" />}
     <footer ref={end} className="ti-end">
       <button ref={mail} type="button" className="ti-mail" onClick={grab} aria-label={`Copy ${EMAIL}`}>{EMAIL}</button>
-      <p className="ti-ways"><span aria-live="polite">{got ? "Copied ✓" : "Click to copy"}</span><a className="ti-send" href={href}>Send your letter</a><a href={RESUME} download>Résumé<i aria-hidden="true"> ↓</i></a>{LINKS.map(([l, h]) => <a key={l} href={h} target="_blank" rel="noopener noreferrer">{l}<i aria-hidden="true"> ↗</i></a>)}</p>
+      <p className="ti-ways"><span aria-live="polite">{got ? "Copied ✓" : TAP ? "Tap to copy" : "Click to copy"}</span><a className="ti-send" href={href}>Send your letter</a><a href={RESUME} download>Résumé<i aria-hidden="true"> ↓</i></a>{LINKS.map(([l, h]) => <a key={l} href={h} target="_blank" rel="noopener noreferrer">{l}<i aria-hidden="true"> ↗︎</i></a>)}</p>
       <p className="ti-fine"><span>© 2026 Zaid Shaikh</span><span>Seattle {time}</span><span>Footballers and fans: Microsoft Rocketbox</span><button type="button" onClick={() => scrollTo({ top: 0, behavior: flat ? "auto" : "smooth" })}>Back to the top ↑</button></p>
     </footer>
   </div></section>;

@@ -1,6 +1,6 @@
 .oc,.oc *{box-sizing:border-box}
 :where(.oc) :where(p,h2,h3,ul,ol,dl,dd,figure){margin:0;padding:0;list-style:none}
-.oc{--t-xs:11px;--t-sm:12px;--t-md:14px;--ink:#0a0a09;--paper:#f3eadb;--hot:#ff4a2a;--mono:"Martian Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;
+.oc{--t-xs:12px;--t-sm:12px;--t-md:14px;--ink:#0a0a09;--paper:#f3eadb;--hot:#ff4a2a;--mono:"Martian Mono",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;
   position:relative;height:555vh;height:555svh;background:var(--paper);color:var(--ink);font-family:"Archivo","Arial Narrow",sans-serif;-webkit-font-smoothing:antialiased}
 .oc-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .oc-track{display:flex;height:100%;width:max-content;will-change:transform}
@@ -133,9 +133,10 @@
   .oc-foot::after{inset:0 0 auto;height:122.2vw;background:linear-gradient(0deg,#101012,#10101200 40%)}
   .oc-foot h3{left:14px;top:97vw;bottom:auto;font-size:25vw}
   .oc-foot dl{position:relative;left:0;top:0;grid-template-columns:1fr 1fr;gap:22px 16px;padding:22px 16px 34px}
+  .oc-music .tt-row{font-size:min(12px,3vw)}
   .oc-gym{height:164vw;gap:6px;padding:6px;grid-template:repeat(4,minmax(0,1fr)) / 1fr 1fr}
   .oc .gy-back{grid-area:1/2}.oc .gy-arm{grid-area:2/1/4/2}.oc .gy-Y{grid-area:2/2}.oc .gy-fist{grid-area:3/2}.oc .gy-shoulder{grid-area:4/1}.oc .gy-M{grid-area:4/2}
-  .oc-travel .oc-k{font-size:11px;white-space:nowrap}
+  .oc-travel .oc-k{font-size:min(11px,2.8vw);white-space:nowrap}
     .oc-tech{height:118vw;--wx:calc(5vw + (1 - var(--g,1)) * 18vw);--wy:35vw}
   .oc-tech h3{transform:none!important}
   .oc-tech::after{top:92vw}
