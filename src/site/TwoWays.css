@@ -21,7 +21,7 @@
 .tw.bad svg .r{fill:var(--ink)}
 .tw-run svg .o{fill:none;stroke:var(--ink);stroke-width:3}.tw-run svg .o.thin{stroke-width:1.2;opacity:.4}
 .tw-run svg .l{fill:none;stroke:var(--ink);stroke-width:3}.tw-run svg .thick{stroke-width:7}.tw-run svg .dash{stroke-dasharray:12 10}
-.tw-run svg .hole{fill:none;stroke:var(--hot);stroke-width:3;stroke-dasharray:7 6}
+.tw-run svg .hole{fill:none;stroke:var(--hot);stroke-width:3;stroke-dasharray:7 6}.tw.bad .tw-run svg .hole{stroke:var(--ink)}
 .tw-run svg .go{stroke-dasharray:1;animation:tw-go .6s cubic-bezier(.6,0,.2,1) backwards}
 @keyframes tw-go{from{stroke-dashoffset:1}}
 .tw-run svg .pop{transform-box:fill-box;transform-origin:50% 100%;animation:tw-pop .45s var(--out) backwards}

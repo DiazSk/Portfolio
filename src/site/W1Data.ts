@@ -1,4 +1,4 @@
-/* generated from src/constants/resumeData.js: every word below is copied, none written here */
+/* first generated from src/constants/resumeData.js; the Medicare and Funnel entries follow those repos' READMEs as of 2026-12-25 */
 export type Project = { name: string; short: string; category: string; tagline: string; metric: { value: string; label: string }; arch: { stage: string; items: string[] }[]; decision: { chose: string; over: string; because: string }; highlights: string[]; tech: string[]; github: string; live: string | null; photo?: string };
 export const PROJECTS: Project[] = [
  {
@@ -73,41 +73,45 @@ export const PROJECTS: Project[] = [
   "name": "Medicare Reimbursement Gap Analyzer",
   "short": "Medicare Gap Analyzer",
   "category": "Data Engineering",
-  "tagline": "Medallion lakehouse over 9.66M CMS Medicare rows, served as a backend-free analytics app that runs SQL over all of them in the browser",
+  "tagline": "Five years of CMS Medicare payment records in a medallion lakehouse, with a dashboard that runs SQL in your browser and no server behind it",
   "metric": {
-   "value": "9.66M",
-   "label": "rows queryable in-browser · no backend"
+   "value": "48.5M",
+   "label": "Medicare records, five years · no server behind the dashboard"
   },
   "arch": [
    {
     "stage": "Ingest",
     "items": [
-     "CMS physician claims"
+     "CMS provider-service files, 5 years",
+     "Size, header and row count verified"
     ]
    },
    {
     "stage": "Bronze",
     "items": [
-     "ADLS Gen2 · Delta Lake"
+     "Delta Lake",
+     "One partition per year"
     ]
    },
    {
     "stage": "Silver",
     "items": [
-     "Databricks PySpark"
+     "PySpark",
+     "Typed, exact decimals"
     ]
    },
    {
     "stage": "Gold",
     "items": [
-     "Star schema · 5 marts",
-     "13 quality assertions"
+     "Star schema · provider history",
+     "25 checks, run before the marts",
+     "5 marts · yearly trend"
     ]
    },
    {
     "stage": "Serve",
     "items": [
-     "Tiered Parquet",
+     "Summary tables in Parquet",
      "DuckDB-WASM · in-browser"
     ]
    }
@@ -115,25 +119,24 @@ export const PROJECTS: Project[] = [
   "decision": {
    "chose": "DuckDB compiled to WebAssembly, with the browser as the query engine",
    "over": "a hosted API and database behind the dashboard",
-   "because": "A served backend needs credentials and a subscription that can lapse — which is exactly what happened when my Azure subscription closed mid-project. Static hosting means the 3.7 MB first tier covers every panel and the 52 MB detail tier is read by HTTP range requests rather than downloaded, so the link cannot expire."
+   "because": "A served backend needs credentials and a subscription that can lapse, which is exactly what happened when my Azure subscription closed mid-project. Static hosting means a 90 KB payload covers every panel and the 56 MB of detail is read by HTTP range requests rather than downloaded, so the link cannot expire."
   },
   "highlights": [
-   "Built a Medallion (Bronze/Silver/Gold) lakehouse processing 9.66M CMS Medicare provider-service rows in PySpark on Delta Lake, producing a 3-dimension star schema plus 5 purpose-built analytical marts; provisioned the Azure footprint (ADLS Gen2, Key Vault, Data Factory, Databricks) with Terraform",
-   "Made all 9.66M rows queryable in the browser with no backend — DuckDB compiled to WebAssembly over a tiered Parquet layout (3.7 MB on first interaction; a 52 MB detail tier read by HTTP range requests rather than downloaded), plus a pivot builder and a SELECT-only SQL box over the full cube, so the analysis can be checked rather than just read",
-   "Engineered environment-portable execution — one variable switches every Bronze/Silver/Gold path between ADLS Gen2 and local disk — keeping a single notebook codebase runnable on Databricks or a laptop after the Azure subscription closed mid-project; the rebuild matched the original run's filter delta exactly (395 rows), and removing a multiLine CSV option that made a 3 GB file non-splittable cut full-pipeline runtime to 231 seconds"
+   "Built a PySpark and Delta Lake pipeline (Bronze/Silver/Gold) over 48.5M Medicare records from five years, with incremental yearly loads that are safe to rerun and a type 2 history of 1.5M providers",
+   "Deployed it as a scheduled Databricks serverless job that finds, downloads and verifies each new 3 GB government release; the first run loaded 9.8M rows unattended and matched the local build on all 13 tables compared",
+   "Wrote 25 data-quality checks, each with a test proving it can fail, and 358 automated tests in GitHub Actions; a failed check stops the run before the reporting tables change"
   ],
   "tech": [
    "PySpark",
    "Delta Lake",
-   "Azure Databricks",
-   "ADLS Gen2",
-   "Terraform",
-   "DuckDB",
-   "WebAssembly",
-   "Azure Data Factory",
-   "Azure Key Vault",
+   "Databricks",
+   "Unity Catalog",
    "SQL",
    "Python",
+   "DuckDB",
+   "WebAssembly",
+   "GitHub Actions",
+   "Terraform",
    "marimo"
   ],
   "github": "https://github.com/DiazSk/medicare-reimbursement-gap-analyzer",
@@ -202,16 +205,17 @@ export const PROJECTS: Project[] = [
   "name": "E-commerce Funnel Lakehouse",
   "short": "Funnel Lakehouse",
   "category": "Analytics Engineering",
-  "tagline": "Funnel and cart-abandonment analytics on 109.8M real clickstream events, with every comparison carrying a confidence interval",
+  "tagline": "410.3M real clickstream events on Databricks, with tracking checks that were tested on months they had never seen",
   "metric": {
-   "value": "+2.5pp",
-   "label": "cart reach · 95% CI +2.46 to +2.55"
+   "value": "+1.45pp",
+   "label": "cart reach, Black Friday week · 95% CI +0.56 to +2.33"
   },
   "arch": [
    {
     "stage": "Ingest",
     "items": [
-     "Kaggle REES46 · 109.8M events"
+     "REES46 · 410.3M events, 7 months",
+     "Each load recounted against its file"
     ]
    },
    {
@@ -223,14 +227,15 @@ export const PROJECTS: Project[] = [
    {
     "stage": "Model",
     "items": [
-     "dbt · stg → int → fct"
+     "dbt · stg → fct + dimensions"
     ]
    },
    {
     "stage": "Marts",
     "items": [
      "Funnel daily",
-     "Cart abandonment"
+     "Cart abandonment",
+     "Tracking health"
     ]
    },
    {
@@ -241,14 +246,14 @@ export const PROJECTS: Project[] = [
    }
   ],
   "decision": {
-   "chose": "Excluding Nov 14–17 from the baseline after finding a tracking gap",
-   "over": "Reporting the full two-month window as collected",
-   "because": "Nov 15 logged 468,262 carts and zero purchases. With those four days left in the baseline every headline reverses — cart reach reads −1.7 pp instead of +2.5 — and each version still looks statistically solid. A dbt test now warns on any day with carts but no purchases."
+   "chose": "Starting the baseline on Nov 8, after finding a silent change in cart logging",
+   "over": "My first published baseline, Oct 28 to Nov 24",
+   "because": "Buying sessions with no cart event fell from 67.1% to 0.7% overnight. A baseline crossing that date put the lift at +2.5 pp; on fully tracked days it is +1.45. The wrong version still excluded zero, because a confidence interval can't detect a broken input."
   },
   "highlights": [
-   "Processed 109.8M REES46 clickstream events (Oct–Nov 2019) on Databricks Free Edition as a single Workflows job defined as code in a Databricks Asset Bundle, with Delta partitioned by event_date and month-scoped replaceWhere overwrites, so re-running a month replaces it and Delta rejects any row dated outside it",
-   "Found a four-day tracking gap that reversed the analysis: Nov 15 logged 468,262 carts and zero purchases, and leaving Nov 14–17 in the baseline flips every headline result while still looking statistically solid; a dbt test now warns on any day with carts but no purchases",
-   "Reported every comparison as a difference in proportions with a 95% Wald confidence interval — cart reach +2.5 pp (CI +2.46 to +2.55), purchase rate +0.36 pp (CI +0.32 to +0.39) — rather than as bare percentage changes"
+   "Loaded 410.3M REES46 clickstream events (Oct 2019 to Apr 2020) on Databricks Free Edition as one Workflows job defined in a Databricks Asset Bundle; each month's load is recounted against its source file and fails if the counts don't match, and re-running a month replaces it",
+   "Found that the source silently changed its cart logging on Nov 8, 2019, corrected a published lift from +2.5 pp to +1.45 pp (95% CI +0.56 to +2.33), and moved every comparison to day-level intervals",
+   "Built daily tracking checks, committed their thresholds, then scored them on five unseen months: 5 of 20 faulty days caught with 0 false alarms on 132 healthy days, and two blind spots found that newer rules now cover"
   ],
   "tech": [
    "Databricks",

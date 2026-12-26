@@ -23,9 +23,9 @@ const Ore = ({ guess }: { guess?: boolean }) => <>
 /* Medicare: what the page has to reach */
 const Files = () => <>
   <rect x={20} y={40} width={270} height={200} className="o pop" /><path d="M20 72H290" className="l" /><T x={155} y={166} c="b" end="middle">Your browser</T>
-  <Go d="M480 100H290" at={300} /><Box x={480} y={78} w={44} h={44} c="r" d={200} /><T x={545} y={96}>3.7 MB, first tier</T><T x={545} y={120} c="s">Covers every panel</T>
+  <Go d="M480 100H290" at={300} /><Box x={480} y={78} w={44} h={44} c="r" d={200} /><T x={545} y={96}>90 KB, first load</T><T x={545} y={120} c="s">Covers every panel</T>
   <g className="slices">{seq(16).map(i => <rect key={i} x={480 + i * 24} y={170} width={20} height={70} className={i === 5 || i === 11 ? "r pop" : "k dim pop"} style={{ animationDelay: `${300 + i * 25}ms` }} />)}</g>
-  <Go d="M610 170V150H290" at={700} /><T x={480} y={272}>52 MB detail, read in slices</T>
+  <Go d="M610 170V150H290" at={700} /><T x={480} y={272}>56 MB detail, read in slices</T>
 </>;
 const Server = () => <>
   <rect x={20} y={40} width={230} height={200} className="o pop" /><path d="M20 72H250" className="l" /><T x={135} y={166} c="b sm" end="middle">Your browser</T>
@@ -38,10 +38,11 @@ const Runs = ({ every }: { every?: boolean }) => <>
   {seq(9).map(i => { const h = every || !i ? 190 : 26; return <g key={i}><Box x={20 + i * 96} y={220 - h} w={82} h={h} c={every ? "k" : i ? "k" : "r"} d={i * 90} />{every && i > 0 && <T x={61 + i * 96} y={132} c="b sm inv" end="middle">again</T>}</g>; })}
   <path d="M20 221H870" className="l" /><T x={20} y={258}>{every ? "Every run scans the raw files" : "Glue cleans once"}</T><T x={870} y={258} end="end">{every ? "Run after run" : "Every later run reads clean data"}</T>
 </>;
-/* Funnel: the 61 days, with and without the four that broke */
-const Days = ({ all }: { all?: boolean }) => { const f = data.funnel as [string, number, number][], w = 860 / f.length, k = 118 / 256000; return <>
-  {f.map(([d, c, p], i) => { const gap = d >= "11-14" && d <= "11-17", x = 20 + i * w; if (gap && !all) return null; const top = Math.min(118, c * k); return <g key={d}><Box x={x} y={138 - top} w={w - 3} h={Math.max(1, top)} c={gap ? "w" : "k"} d={i * 8} /><Box x={x} y={142} w={w - 3} h={Math.max(1, p * k)} c={gap ? "w" : "k dim"} d={i * 8} /></g>; })}
-  {(() => { const a = f.findIndex(q => q[0] === "11-14"), x = 20 + a * w; return all ? <T x={880} y={246} end="end">Nov 15: 468,262 carts, 0 purchases</T> : <><rect x={x - 1} y={14} width={w * 4} height={210} className="hole" /><T x={x + w * 4 + 4} y={246} end="end">Nov 14–17, taken out</T></>; })()}
+/* Funnel: Oct 28 to Nov 30, with and without the days whose carts were never logged. Nov 14–17 is out of both */
+const Days = ({ all }: { all?: boolean }) => { const f = (data.funnel as [string, number, number][]).filter(q => q[0] >= "10-28"), w = 860 / f.length, k = 118 / 60000, X = (d: string) => 20 + f.findIndex(q => q[0] === d) * w; return <>
+  {f.map(([d, c, p], i) => { const early = d <= "11-07"; if ((d >= "11-14" && d <= "11-17") || (early && !all)) return null; const x = 20 + i * w, up = Math.min(118, c * k); return <g key={d}><Box x={x} y={138 - up} w={w - 4} h={up} c={early ? "w" : "k"} d={i * 14} /><Box x={x} y={142} w={w - 4} h={p * k} c={early ? "w" : "k dim"} d={i * 14} /></g>; })}
+  {!all && <rect x={19} y={14} width={w * 11 - 2} height={184} className="hole" />}<rect x={X("11-14") - 1} y={14} width={w * 4 - 2} height={184} className="hole" />
+  <T x={20} y={246}>{all ? "To Nov 7: carts missing" : "To Nov 7: left out"}</T><T x={X("11-14")} y={246}>Nov 14–17: left out</T>
   <T x={20} y={276} c="s">Up: sessions with a cart. Down: with a purchase</T></>; };
 /* Olist: one order, three items (an example) */
 const Grain = ({ wide }: { wide?: boolean }) => <>
@@ -76,9 +77,9 @@ const Ids = ({ ask }: { ask?: boolean }) => <>
 
 const WAYS: [Way, Way][] = [
   [{ big: "Not|disclosed", cap: "The gap stays visible, so PNWER sees exactly where its members can fill in the rest.", draw: <Ore /> }, { big: "A good|guess", cap: "Legislators and industry read this dashboard. A plausible guess would be cited as fact.", draw: <Ore guess /> }],
-  [{ big: "3.7 MB", cap: "covers every panel, from static files. There is no server behind the link to expire.", draw: <Files /> }, { big: "Link|expired", cap: "My Azure subscription closed mid-project. A dashboard with a server behind it goes down too.", draw: <Server /> }],
+  [{ big: "90 KB", cap: "covers every panel, from static files. There is no server behind the link to expire.", draw: <Files /> }, { big: "Link|expired", cap: "My Azure subscription closed mid-project. A dashboard with a server behind it goes down too.", draw: <Server /> }],
   [{ big: "Clean|once", cap: "Dedupe, schema and nulls are handled at ingest. 96.8% of trips kept, the same for every model after.", draw: <Runs /> }, { big: "$5 a TB", cap: "on every dbt model run, and it compounds as the catalog grows toward 100 GB and up.", draw: <Runs every /> }],
-  [{ big: "+2.5 pts", cap: "cart reach, with four days of broken tracking left out. 95% CI +2.46 to +2.55.", draw: <Days /> }, { big: "−1.7 pts", cap: "Leave those days in and the headline reverses. It still looks statistically solid.", draw: <Days all /> }],
+  [{ big: "+1.45 pts", cap: "cart reach in Black Friday week, on fully tracked days only. 95% CI +0.56 to +2.33.", draw: <Days /> }, { big: "+2.5 pts", cap: "My first published result. Its baseline included 11 days when most carts were never logged.", draw: <Days all /> }],
   [{ big: "Counted|once", cap: "Orders and items keep separate fact tables, so a total has one place to live. Queries run 90% faster.", draw: <Grain /> }, { big: "Counted|3×", cap: "One wide table repeats the order on every item row, and every sum over it is wrong.", draw: <Grain wide /> }],
   [{ big: "Insert|or skip", cap: "The key already knows a repeat. Same end state as a transaction, at a fraction of the coordination.", draw: <Once /> }, { big: "Lock|it all", cap: "Exactly-once everywhere lands on the same rows and pays for coordination on every write.", draw: <Locks /> }],
   [{ big: "~8,500/s", cap: "at 3,000 rows a batch. Capped there after 5,000-row runs hit the OOM killer on a t3.small.", draw: <Rate n={85} /> }, { big: "~2,000/s", cap: "at 100 rows a batch. The time goes on committing, not on writing.", draw: <Rate n={20} /> }],

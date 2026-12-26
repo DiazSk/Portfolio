@@ -15,9 +15,9 @@ Every measured number on the site is carried against the design it replaced, bec
 | Project | Category | Measured |
 |---|---|---|
 | PNWER Critical Minerals Supply Chain Dashboard | Analytics Engineering | 34 cross-border routes, 74 transport legs, 24 of 32 producing mines |
-| Medicare Reimbursement Gap Analyzer | Data Engineering | 9.66M rows queryable in-browser, no backend |
+| Medicare Reimbursement Gap Analyzer | Data Engineering | 48.5M records, 2020 to 2024; 25 data checks, 358 automated tests |
 | NYC Taxi Data Lakehouse | Data Engineering | 2.8M clean records, 96.8% retention |
-| E-commerce Funnel Lakehouse | Analytics Engineering | +2.5 pp cart reach, 95% CI +2.46 to +2.55 |
+| E-commerce Funnel Lakehouse | Analytics Engineering | +1.45 pp cart reach in Black Friday week, 95% CI +0.56 to +2.33; 410.3M events |
 | E-Commerce Data Warehouse (Olist) | Analytics Engineering | 90% query latency reduction |
 | Real-Time Cryptocurrency Market Analyzer | Systems Engineering | 12.8 ms p95 REST latency at 1,640 req/s, 0 errors |
 | Chatflow Messaging System | Backend SWE | 21,091 msg/s, 99.98% persisted across 1M messages |
@@ -25,8 +25,8 @@ Every measured number on the site is carried against the design it replaced, bec
 
 Three of them can be used, not just read about:
 
-- The Medicare analyzer has a [live dashboard](https://diazsk.github.io/medicare-reimbursement-gap-analyzer/): DuckDB compiled to WebAssembly over tiered Parquet, so all 9.66M rows are queryable in the browser with no backend and nothing that can expire.
-- The funnel lakehouse has [its own dashboard](https://diazsk.github.io/ecommerce-funnel-lakehouse/), whose explorer can put the excluded tracking gap back in and show the analysis reversing.
+- The Medicare analyzer has a [live dashboard](https://diazsk.github.io/medicare-reimbursement-gap-analyzer/): DuckDB compiled to WebAssembly over summary tables of the latest year (9.78M records), so anyone can run SQL in the browser with no backend and nothing that can expire.
+- The funnel lakehouse has [its own dashboard](https://diazsk.github.io/ecommerce-funnel-lakehouse/), whose explorer can put the days with faulty tracking back in and show how the first published result went wrong.
 - The PNWER work is published as the Pacific NorthWest Economic Region's [public dashboard](https://public.tableau.com/app/profile/steven.myers6253/viz/PNWER_Critical_Minerals_2026/Home). It is client work, so it has no public repository.
 
 ## How the site is built

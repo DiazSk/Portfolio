@@ -9,7 +9,7 @@ import "./Evidence.css";
 type Plate = { tone: "paper" | "hot" | "ink"; say: string; from: string; tall?: boolean; draw: () => ReactNode };
 const nf = new Intl.NumberFormat("en-US");
 
-/* Medicare · the concentration curve: how much of the money the lowest-paid x of providers hold */
+/* Medicare · the concentration curve: how much of the drug money the lowest-paid x of drug-billing providers hold */
 const Lorenz = () => {
   const X = (x: number) => 40 + x * 520, Y = (y: number) => 440 - y * 400;
   const line = data.lorenz.map(([x, y]: number[]) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join("L");
@@ -33,12 +33,13 @@ const Trips = () => {
   </>;
 };
 
-/* Funnel · 61 days: sessions with a cart above the line, with a purchase below it; the tracking gap in red */
+/* Funnel · 61 days: sessions with a cart above the line, with a purchase below it. In red, what the source logged wrong:
+   carts until Nov 7, then both on Nov 14–17 */
 const Gap = () => {
   const w = 540 / data.funnel.length, k = 232 / 256000;
   const bar = (i: number, v: number, up: boolean) => `M${(30 + i * w).toFixed(1)} ${up ? 296 : 304}h${(w - 2).toFixed(1)}v${((up ? -1 : 1) * Math.max(0.5, v * k)).toFixed(1)}h${(2 - w).toFixed(1)}z`;
-  const gap = (d: string) => d >= "11-14" && d <= "11-17";
-  const path = (up: boolean, on: boolean) => data.funnel.map(([d, c, p]: [string, number, number], i: number) => gap(d as string) === on ? bar(i, (up ? c : p) as number, up) : "").join("");
+  const bad = (d: string, up: boolean) => (up && d <= "11-07") || (d >= "11-14" && d <= "11-17");
+  const path = (up: boolean, on: boolean) => data.funnel.map(([d, c, p]: [string, number, number], i: number) => bad(d, up) === on ? bar(i, (up ? c : p) as number, up) : "").join("");
   return <g className="grow-y" style={{ transformOrigin: "0 300px" }}>
     <path className="paper" d={path(true, false)} />
     <path className="paper dim" d={path(false, false)} />
@@ -95,9 +96,9 @@ const Seconds = () => {
 /* in PROJECTS order; PNWER, first, shows its own published dashboard */
 const PLATES: (Plate | null)[] = [
   null,
-  { tone: "paper", say: `The top 1% of ${nf.format(data.kpi.providers)} providers received ${Math.round(data.kpi.top1 * 100)}% of the payments`, from: "Lorenz curve · data.json", draw: Lorenz },
+  { tone: "paper", say: `The top 1% of ${nf.format(data.kpi.providers)} providers billing for drugs received ${Math.round(data.kpi.top1 * 100)}% of the drug payments`, from: "Lorenz curve · published records, 2024", draw: Lorenz },
   { tone: "hot", tall: true, say: "One cell, a thousand trips. The 91 light ones were filtered out", from: "2,847,234 in · 2,756,432 kept", draw: Trips },
-  { tone: "ink", say: "61 days of sessions: with a cart above the line, with a purchase below. Red is Nov 14–17", from: "sessions_daily.csv", draw: Gap },
+  { tone: "ink", say: "61 days of sessions: with a cart above the line, with a purchase below. Red is faulty tracking", from: "sessions_daily.csv", draw: Gap },
   { tone: "paper", say: `Brazil, drawn by ${nf.format(data.olist.rows)} geolocation rows`, from: "olist_geolocation_dataset.csv", draw: Brazil },
   { tone: "hot", tall: true, say: "17,969 trades, one tick each, no gaps", from: "trade-ID gap tracking", draw: Trades },
   { tone: "ink", say: "Write rate at 100, 500, 1,000, 3,000 and 5,000 rows a batch. Production stopped at the red one", from: "ARCHITECTURE.md · approx., local MySQL", draw: Batches },

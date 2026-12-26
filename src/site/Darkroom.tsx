@@ -16,7 +16,7 @@ const CLAIMS: Claim[] = [
   { lines: ["Every architectural", "layer is a", "*deliberate* decision."], n: "120M+", tone: "ink", label: "records processed across 6 platforms.", more: "12,000 grains of silver; each one stands for 10,000.", receipt: "Optimized for throughput, correctness, and the engineers who maintain it afterwards." },
   { lines: ["Decisions", "*over*", "tools."], n: "0", tone: "paper", label: "trades missed and 0 duplicates, across 8 pairs.", receipt: "Any two candidates list Airflow and Kafka. The difference is why one was chosen over the other, and what it cost." },
   { lines: ["A measurement is only", "*evidence* if you can", "say how it was taken."], n: "41%", tone: "red", label: "too high. That was one of my own Medicare panels, until the parity suite caught it.", receipt: "It looked entirely plausible." },
-  { lines: ["When a result", "does not hold up,", "*say so.*"], n: "2/5", tone: "ink", label: "hypotheses refuted, and published as refuted.", receipt: "The dashboard reports them that way too." },
+  { lines: ["When a result", "does not hold up,", "*say so.*"], n: "2/5", tone: "ink", label: "hypotheses my data could not answer, and the dashboard says so.", receipt: "I had called both refuted. The corrections are public." },
 ];
 const FACTS = [["Role", "Data Engineer"], ["Based", "Seattle, WA"], ["Available", "Full-time from Dec 2026"], ["Studying", "MS CS, Northeastern · 4.0"]];
 const NAMES = ["Portrait", "The line", ...CLAIMS.map(c => c.n), "Lights on"];
@@ -71,7 +71,7 @@ export const Darkroom = () => {
       </article>)}
       <div className="hm-over" ref={over} aria-hidden="true"><i /><i /><span className="hi">what it read</span><span className="lo">what it was</span></div>
       <div className={`hm-b hm-end${is(END)}`} onFocus={() => go.current(END)}>
-        <p className="hm-act"><a href={`mailto:${EMAIL}`}>Email me</a><a href={DASH} target="_blank" rel="noopener noreferrer">Query 9.66M rows<span className="hm-g"> in your browser</span></a></p>
+        <p className="hm-act"><a href={`mailto:${EMAIL}`}>Email me</a><a href={DASH} target="_blank" rel="noopener noreferrer">Query the data<span className="hm-g"> in your browser</span></a></p>
         <dl>{FACTS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
     </div>
