@@ -1,4 +1,4 @@
-/* first generated from src/constants/resumeData.js; the Medicare, truthtable and Funnel entries follow those repos' READMEs as of 2026-12-25 */
+/* first generated from src/constants/resumeData.js; the Medicare, truthtable and Funnel entries follow those repos' READMEs as of 2026-12-25, Chatflow's as of 2026-12-26 */
 export type Project = { name: string; short: string; category: string; tagline: string; metric: { value: string; label: string }; arch: { stage: string; items: string[] }[]; decision: { chose: string; over: string; because: string }; highlights: string[]; tech: string[]; github: string; live: string | null; photo?: string };
 export const PROJECTS: Project[] = [
  {
@@ -493,63 +493,64 @@ export const PROJECTS: Project[] = [
   "name": "Chatflow Messaging System",
   "short": "Chatflow",
   "category": "Backend SWE",
-  "tagline": "High-throughput messaging architecture handling 21,091 msg/s with CQRS read/write separation",
+  "tagline": "A chat backend that says \"saved\" only when it is, tested by killing every part of it",
   "metric": {
-   "value": "21,091",
-   "label": "msg/s · 99.98% persisted · 1M messages"
+   "value": "0 lost",
+   "label": "of 1,050,990 confirmed messages · 109 test runs, a failure injected in 104 of them"
   },
   "arch": [
    {
     "stage": "Ingest",
     "items": [
-     "RabbitMQ"
+     "2 WebSocket gateways"
     ]
    },
    {
-    "stage": "Buffer",
+    "stage": "Log",
     "items": [
-     "In-memory queue"
+     "Kafka · 12 partitions, keyed by room"
     ]
    },
    {
-    "stage": "Persist",
+    "stage": "Process",
     "items": [
-     "Worker threads · JDBC batch"
+     "History, analytics and fanout consumers"
     ]
    },
    {
     "stage": "Store",
     "items": [
-     "MySQL"
+     "Cassandra · Redis counters"
     ]
    },
    {
     "stage": "Read",
     "items": [
-     "L1 local + Redis L2",
-     "Stampede guard"
+     "HTTP API"
     ]
    }
   ],
   "decision": {
-   "chose": "Write-behind persistence with in-memory batching, adaptively sized 500/2K/3K by queue depth",
-   "over": "Small fixed batches committed as messages arrive",
-   "because": "A batch-size experiment showed per-commit overhead dominating: 100-row batches wrote ~2,000 msg/s and 5,000-row batches ~10,000 msg/s, a 5× gain. Production was capped at 3,000 rows after the OOM killer stopped 5,000-row runs on a t3.small, and write-behind accepted a mitigated crash-loss window in exchange."
+   "chose": "Saving each message to Kafka before telling its sender it was saved",
+   "over": "Redis Streams, one small server the project already needs",
+   "because": "\"Saved\" has to stay true after the server that said it dies. The price is memory: the three brokers are allowed 1.5 GB, against 64 MB for Redis. I compared the two on paper and never built the Redis Streams version."
   },
   "highlights": [
-   "Engineered a write-behind persistence pipeline sustaining throughput of 21,091 msg/s with 99.98% persisted across 1M messages by chaining an in-memory blocking queue to dedicated worker threads with adaptive JDBC batch sizing and multi-value insert rewriting",
-   "Optimized read-path latency to 13ms at 1M-row scale against a 100ms SLO target by implementing a two-tier caching hierarchy (local memory and Redis with active invalidation) and a mutex-based stampede guard to strictly cap concurrent database queries",
-   "Architected a CQRS-style read/write separation that survived a 60-minute endurance test at full load by partitioning HikariCP into isolated reader and writer pools (a 20-connection read-only reader pool) bound to a circuit breaker, preventing write-side failures from starving read queries"
+   "Rebuilt a Java chat backend on Kafka, Cassandra and Redis that lost none of 1,050,990 confirmed messages across 109 test runs, 104 of them with an injected failure; the previous version lost 463 to 13,900 of 240,000 when its processor was killed under heavy load",
+   "Migrated a live MySQL chat database to Cassandra with Debezium and Kafka: 420,261 messages matched by count and checksum over three runs, despite crashes of Debezium, Kafka and the storing service",
+   "Wrote Terraform for Kafka, Cassandra and ECS across three availability zones, tested end to end on an AWS emulator with one Kafka and one Cassandra server killed mid-traffic and no message lost; it has not run on real AWS"
   ],
   "tech": [
-   "Java",
-   "RabbitMQ",
+   "Java 21",
+   "Kafka",
+   "Cassandra",
    "Redis",
-   "MySQL",
-   "WebSockets",
-   "AWS EC2",
-   "JMeter",
-   "HikariCP"
+   "Debezium",
+   "Terraform",
+   "Docker",
+   "Testcontainers",
+   "GitHub Actions",
+   "WebSockets"
   ],
   "github": "https://github.com/DiazSk/chatflow-messaging-system",
   "live": null

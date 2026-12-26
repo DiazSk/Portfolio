@@ -20,7 +20,7 @@ const CHIP = ["PNWER", "Medicare", "Truthtable", "Taxi", "Funnel", "Olist", "Cry
 const parts = PROJECTS.map(p => {
   const m = p.metric.value.match(/^(\D*)([\d.,]+)(.*)$/)!, n = Number(m[2].replace(/,/g, "")), dec = m[2].split(".")[1]?.length ?? 0;
   const unit = m[3] === "pp" ? "pts" : m[3], big = unit === "M" || unit === "%";
-  const [lead, ...rest] = p.metric.label.replace(/^msg\/s/, "messages a second").split(" · ");
+  const [lead, ...rest] = p.metric.label.split(" · ");
   const W = (s: string) => Array.from(s).reduce((a, c) => a + (/[.,]/.test(c) ? 0.25 : c === "M" ? 0.68 : c === "%" ? 0.8 : 0.5), 0);
   return { pre: m[1], n, dec, comma: m[2].includes(","), unit, big, lead, rest: rest.join(" · "), w: Math.max(1.02, W(m[1] + m[2]) + (big ? W(unit) : W(unit) * 0.42 + 0.06)) };
 });

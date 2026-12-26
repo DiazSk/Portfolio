@@ -70,10 +70,22 @@ const Locks = () => <>
   {seq(5).map(i => <g key={i}><rect x={20 + i * 174} y={30} width={154} height={74} className="o pop" style={{ animationDelay: `${i * 200}ms` }} /><rect x={56 + i * 174} y={42} width={82} height={50} className="k pop" style={{ animationDelay: `${i * 200 + 80}ms` }} /><T x={97 + i * 174} y={76} c="b inv" end="middle">{i + 1}</T><Go d={`M${97 + i * 174} 104V178`} at={i * 200 + 150} /><T x={20 + i * 174} y={136} c="s hm">begin</T><T x={174 + i * 174} y={136} c="s hm" end="end">commit</T></g>)}
   <rect x={20} y={178} width={850} height={56} className="k pop" /><T x={445} y={215} c="b inv" end="middle">The same rows, with a commit around each</T><T x={20} y={270} c="s">Example: every write waits for its own commit</T>
 </>;
-/* Chatflow: one square is a hundred messages, one second of each */
-const Rate = ({ n }: { n: number }) => <>
-  {seq(100).map(i => { const c = i % 25, r = Math.floor(i / 25), on = i < n; return <rect key={i} x={20 + c * 34.5} y={24 + r * 50} width={29} height={42} className={on ? "k pop" : "o thin"} style={on ? { animationDelay: `${i * 7}ms` } : undefined} />; })}
-  <T x={20} y={258}>One second. One square is 100 messages</T><T x={878} y={258} c="s" end="end">Approx., local MySQL</T>
+/* Chatflow: when the sender hears "saved" */
+const Saved = ({ early }: { early?: boolean }) => <>
+  <Box x={20} y={early ? 30 : 84} w={210} h={88} /><T x={125} y={early ? 84 : 138} c="b inv" end="middle">Message</T>
+  {early ? <>
+    <Go d="M230 74H350" at={150} /><Box x={350} y={30} w={230} h={88} d={250} /><T x={465} y={84} c="b inv" end="middle">Redis</T>
+    <Go d="M580 74H670" c="l thick" at={450} /><Box x={670} y={30} w={210} h={88} c="r" d={650} /><T x={775} y={84} c="b inv" end="middle">Saved</T>
+    <g className="fade"><path d="M465 118V168" className="l dash" /></g><rect x={351} y={169} width={228} height={76} className="o dash pop" style={{ animationDelay: "900ms" }} /><T x={465} y={217} c="b" end="middle">Copy</T>
+    <T x={610} y={214} c="s">Copied after the reply</T>
+  </> : <>
+    {seq(3).map(i => { const y = 12 + i * 82, late = i === 2; return <g key={i}>
+      {late ? <g className="fade"><path d={`M230 128H290V${y + 33}H350`} className="l dash" /></g> : <Go d={`M230 128H290V${y + 33}H350`} at={i * 120 + 150} />}
+      {late ? <rect x={351} y={y + 1} width={228} height={64} className="o dash pop" /> : <Box x={350} y={y} w={230} h={66} d={i * 120 + 300} />}<T x={465} y={y + 43} c={`b ${late ? "" : "inv"}`} end="middle">Broker {i + 1}</T>
+      {!late && <Go d={`M580 ${y + 33}H625V86H670`} at={i * 120 + 600} />}</g>; })}
+    <Box x={670} y={42} w={210} h={88} c="r" d={850} /><T x={775} y={96} c="b" end="middle">Saved</T><T x={610} y={214} c="s">The third can be down</T>
+  </>}
+  <T x={20} y={276} c="s">{early ? "Redis Streams, by default" : "Kafka: the reply waits for at least two copies"}</T>
 </>;
 /* TripMate: names must resolve to a record that was fetched */
 const Ids = ({ ask }: { ask?: boolean }) => <>
@@ -92,7 +104,7 @@ const WAYS: [Way, Way][] = [
   [{ big: "+1.45 pts", cap: "cart reach in Black Friday week, on fully tracked days only. 95% CI +0.56 to +2.33.", draw: <Days /> }, { big: "+2.5 pts", cap: "My first published result. Its baseline included 11 days when most carts were never logged.", draw: <Days all /> }],
   [{ big: "Counted|once", cap: "Orders and items keep separate fact tables, so a total has one place to live. Queries run 90% faster.", draw: <Grain /> }, { big: "Counted|3×", cap: "One wide table repeats the order on every item row, and every sum over it is wrong.", draw: <Grain wide /> }],
   [{ big: "Insert|or skip", cap: "The key already knows a repeat. Same end state as a transaction, at a fraction of the coordination.", draw: <Once /> }, { big: "Lock|it all", cap: "Exactly-once everywhere lands on the same rows and pays for coordination on every write.", draw: <Locks /> }],
-  [{ big: "~8,500/s", cap: "at 3,000 rows a batch. Capped there after 5,000-row runs hit the OOM killer on a t3.small.", draw: <Rate n={85} /> }, { big: "~2,000/s", cap: "at 100 rows a batch. The time goes on committing, not on writing.", draw: <Rate n={20} /> }],
+  [{ big: "Copied,|then yes", cap: "At least two of three brokers hold the message before its sender hears \"saved\". None of 1,050,990 were lost.", draw: <Saved /> }, { big: "Yes,|then copied", cap: "Redis replies first. Its docs say a failover can still lose a confirmed write, even if you wait for copies.", draw: <Saved early /> }],
   [{ big: "Nothing|checked", cap: "One id the evidence doesn't hold replaces the whole answer. An honest blank beats an invented place.", draw: <Ids /> }, { big: "Sounds|right", cap: "Told to cite its sources, a model will still name a plausible restaurant nobody fetched.", draw: <Ids ask /> }],
 ];
 

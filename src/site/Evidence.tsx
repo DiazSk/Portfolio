@@ -85,12 +85,16 @@ const Trades = () => {
   return <path className="ink-s" d={d} strokeWidth="2.7" strokeDasharray={`${(tick * 0.62).toFixed(4)} ${(tick * 0.38).toFixed(4)}`} />;
 };
 
-/* Chatflow · the batch-size experiment that set the design; production's cap in red, the size the OOM killer refused hollow */
-const RATES = [[100, 2000], [500, 5000], [1000, 8000], [3000, 8500], [5000, 10000]];
-const Batches = () => <g className="grow-y" style={{ transformOrigin: "0 440px" }}>
-  {RATES.map(([size, rate], i) => <rect key={size} className={size === 3000 ? "hot" : size === 5000 ? "paper-s" : "paper"}
-    x={34 + i * 108 + (size === 5000 ? 1 : 0)} y={440 - rate / 25} width={size === 5000 ? 96 : 98} height={rate / 25} />)}
-</g>;
+/* Chatflow · the 109 runs of load-testing/results/v2-cluster-ledger.jsonl, in order: each line is as tall as the messages it
+   confirmed out of 10,000 (all of them unless listed), cut in red halfway, where the failure was injected. Five runs had none */
+const CONFIRMED: Record<number, number> = { 1: 8294, 18: 5893, 21: 8326, 39: 5801, 40: 9343, 42: 8264, 59: 5860, 60: 9872, 62: 5981, 66: 5963, 70: 5796, 71: 9815, 74: 8307, 90: 8253, 107: 5867, 108: 9355 }, CALM = [0, 20, 41, 73, 89];
+const Runs = () => {
+  const all = Array.from({ length: 109 }, (_, i) => i), x = (i: number) => (29 + i * 5).toFixed(0);
+  return <>
+    <path className="paper grow-y" style={{ transformOrigin: "0 440px" }} d={all.map(i => { const h = (CONFIRMED[i] ?? 10000) * 0.041; return `M${x(i)} ${(440 - h).toFixed(1)}h3v${h.toFixed(1)}h-3z`; }).join("")} />
+    <path className="hot late" d={all.filter(i => !CALM.includes(i)).map(i => `M${x(i)} 222h3v26h-3z`).join("")} />
+  </>;
+};
 
 /* TripMate · one tick per second: 108 before, 41 after */
 const Seconds = () => {
@@ -114,7 +118,7 @@ const PLATES: (Plate | null)[] = [
   { tone: "ink", say: "61 days of sessions: with a cart above the line, with a purchase below. Red is faulty tracking", from: "sessions_daily.csv", draw: Gap },
   { tone: "paper", say: `Brazil, drawn by ${nf.format(data.olist.rows)} geolocation rows`, from: "olist_geolocation_dataset.csv", draw: Brazil },
   { tone: "hot", tall: true, say: "26,063 trades, one tick each. None missing after automatic repair", from: "failure test · 25 Dec 2026", draw: Trades },
-  { tone: "ink", say: "Write rate at 100, 500, 1,000, 3,000 and 5,000 rows a batch. Production stopped at the red one", from: "ARCHITECTURE.md · approx., local MySQL", draw: Batches },
+  { tone: "ink", say: "One line, one run of 10,000 messages. Red is the failure. Where a line is short, the rest were never confirmed", from: "failure tests · 26 Dec 2026", draw: Runs },
   { tone: "paper", say: "One tick, one second: 108 before, 41 after", from: "median story latency", draw: Seconds },
 ];
 export const hasPlate = (i: number) => !!PLATES[i];

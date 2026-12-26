@@ -40,7 +40,7 @@
   .tw-pick b{font-size:25px}
   .tw-pick button{padding:10px}
   .tw-pick span{font-size:12.5px;margin-top:6px}
-  .tw-run{display:block;padding:22px 0 16px}
+  .tw-run{display:block;min-height:auto;padding:22px 0 16px}
   .tw-big{font-size:58px!important}
   .tw-big span{display:inline-block;white-space:pre}
   .tw-cap{font-size:18px;margin-top:10px}

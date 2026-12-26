@@ -14,7 +14,7 @@ const A = ({ h, children }: { h: string; children: string }) => <a href={h} targ
 type Role = { role: ReactNode; n: string; line: ReactNode; by: ReactNode; status: string; open?: boolean };
 const ROLES: Role[] = [
   { role: <>AI / LLM <em>engineering</em></>, n: "87", line: <><b>87 of 88 requests</b> were making a model call nobody asked for. I found it in the traces and took it out. The one still standing was clean.</>, by: <A h="https://github.com/DiazSk/tripmate">TripMate</A>, status: "Shipped" },
-  { role: <>Product <em>engineering</em></>, n: "2", line: <><b>2 products</b> shipped end to end: a chat system that keeps a million messages, and a trip planner that checks itself.</>, by: <><A h="https://github.com/DiazSk/chatflow-messaging-system">Chatflow</A><A h="https://github.com/DiazSk/tripmate">TripMate</A></>, status: "Shipped" },
+  { role: <>Product <em>engineering</em></>, n: "2", line: <><b>2 products</b> shipped end to end: a chat system that lost none of a million confirmed messages in failure tests, and a trip planner that checks itself.</>, by: <><A h="https://github.com/DiazSk/chatflow-messaging-system">Chatflow</A><A h="https://github.com/DiazSk/tripmate">TripMate</A></>, status: "Shipped" },
   { role: <>UI/UX &amp; product <em>design</em></>, n: "63", line: <><b>63 revisions</b> of the one Home screen I kept, out of eight. It hangs on a family's kitchen wall and is read from across the room.</>, by: <b>Kitchen</b>, open: true, status: "Still in progress" },
   { role: <>Design <em>engineering</em></>, n: "60", line: <><b>Frames a second</b>, measured on your screen just now. Designed in MagicPath, built with Claude Code. Drag the sun and watch it keep up.</>, by: <b>This site</b>, status: "Still in progress" },
 ];
