@@ -14,7 +14,7 @@ const ITEMS: { n: string; w: string; em: number; s: string; to: string; fallback
   n: "02",
   w: "Work",
   em: 4.1,
-  s: "eight systems · seven repos public",
+  s: "nine systems · eight repos public",
   to: "work"
 }, {
   n: "03",

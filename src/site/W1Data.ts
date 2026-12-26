@@ -1,4 +1,4 @@
-/* first generated from src/constants/resumeData.js; the Medicare and Funnel entries follow those repos' READMEs as of 2026-12-25 */
+/* first generated from src/constants/resumeData.js; the Medicare, truthtable and Funnel entries follow those repos' READMEs as of 2026-12-25 */
 export type Project = { name: string; short: string; category: string; tagline: string; metric: { value: string; label: string }; arch: { stage: string; items: string[] }[]; decision: { chose: string; over: string; because: string }; highlights: string[]; tech: string[]; github: string; live: string | null; photo?: string };
 export const PROJECTS: Project[] = [
  {
@@ -141,6 +141,82 @@ export const PROJECTS: Project[] = [
   ],
   "github": "https://github.com/DiazSk/medicare-reimbursement-gap-analyzer",
   "live": "https://diazsk.github.io/medicare-reimbursement-gap-analyzer/"
+ },
+ {
+  "name": "truthtable: Testing AI Data Agents",
+  "short": "truthtable",
+  "category": "Data Engineering + AI",
+  "tagline": "A tested Medicare warehouse, and an exam that shows when AI agents get its numbers wrong and why",
+  "metric": {
+   "value": "77%",
+   "label": "of answers right from a small free AI model, up from 60% · after 650 words of notes about the data"
+  },
+  "arch": [
+   {
+    "stage": "Ingest",
+    "items": [
+     "CMS files, 2023 + 2024 · 6.3 GB",
+     "Typed, totals checked against the CSV"
+    ]
+   },
+   {
+    "stage": "Raw",
+    "items": [
+     "DuckDB · 19.4M rows"
+    ]
+   },
+   {
+    "stage": "Model",
+    "items": [
+     "dbt · 4 marts, one row per year",
+     "46 tests · enforced contracts"
+    ]
+   },
+   {
+    "stage": "Ask",
+    "items": [
+     "4 AI agents · 60 questions, 2 wordings",
+     "4 tools · read-only sandbox"
+    ]
+   },
+   {
+    "stage": "Grade",
+    "items": [
+     "Results compared, not SQL text",
+     "Each failure labeled by cause"
+    ]
+   },
+   {
+    "stage": "Serve",
+    "items": [
+     "Static report · GitHub Pages"
+    ]
+   }
+  ],
+  "decision": {
+   "chose": "Giving every provider and procedure one row per year",
+   "over": "One current row per provider",
+   "because": "Between 2023 and 2024, 18,326 providers moved state and 6,821 changed specialty, so one current row would rewrite 2023 with 2024's facts. The cost is real: a join that forgets the year doubles the money, and in my own test AI agents forgot it in 6 wrong answers."
+  },
+  "highlights": [
+   "Built a DuckDB and dbt pipeline that turns 6.3 GB of Medicare files (19.4M rows) into tested tables in about 45 seconds on a laptop, with 46 data tests and CI that confirms 7 kinds of bad data stop the build",
+   "Tested 4 AI agents on 120 items each and published all 1,960 graded answers; 650 words of notes about the data raised a local 8B model from 60% to 77% in a single run",
+   "Found a type cast in my own loader that dropped $52,552 of $93.7B, which two matching queries had missed because both read the same column; fixed it, added a test against the source file, and regraded 1,600 answers with no grade changed"
+  ],
+  "tech": [
+   "Python",
+   "SQL",
+   "DuckDB",
+   "dbt",
+   "sqlglot",
+   "MCP",
+   "Ollama",
+   "Claude Code",
+   "GitHub Actions",
+   "pytest"
+  ],
+  "github": "https://github.com/DiazSk/truthtable",
+  "live": "https://diazsk.github.io/truthtable/"
  },
  {
   "name": "NYC Taxi Data Lakehouse",

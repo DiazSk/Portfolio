@@ -62,7 +62,7 @@ The site lives in `src/site/`. It was designed and verified on the MagicPath can
 |---|---|---|---|
 | Hero | darkroom red | — | The Darkroom, stops 1–2: the portrait develops in a tray under a red safelight; the camera falls through a lens of the sunglasses into "Every pipeline I build ships with the *number* that *decided* it" |
 | 01 Measured | ink, paper, red walls | Measured | The Darkroom, stops 3–7: 120M+, 0, 41%, 2/5 in still grains of silver, each left through its own counter; then the lights come on and he is in full colour |
-| 02 Work | paper | Work | The line: a camera follows it past eight cards, one a screen, each led by its result at poster size and a plate drawn from its own data, then pulls back to all eight |
+| 02 Work | paper | Work | The line: a camera follows it past nine cards, one a screen, each led by its result at poster size and a plate drawn from its own data, then pulls back to all nine, three by three beside the title |
 | (Work, cont.) | paper | Work · the kit | The coin: 21 logo stickers file themselves into six layers on one screen; pick a build or a tool and the number answers |
 | 03 Beyond | ink, then red, paper and black skies | Beyond the pipeline | Out the other end: a ride down a real pipe, past the five data builds cut through its walls, into a desert where each role is a number the size of a building: 87, 2, 63 and the visitor's own frame rate |
 | 04 Off the clock | paper, ink, red panels | Off the clock | A sideways ride: a globe flown from Seattle to Mumbai, the marble gym poster, game posters, one word through three screens, a turntable live from Spotify (ListenBrainz for the last played and the week) |
@@ -138,7 +138,7 @@ The site lives in `src/site/`. It was designed and verified on the MagicPath can
 Checked in Safari on the iPhone 17 simulator (402 × 714 visible), and at 375 × 553.
 
 - **Reading order in Measured:** number, what it counts, then the lesson. The caption sits right under its number.
-- **Work:** the text takes the room it needs and the chart gets what is left, so nothing is cut off. The last stop is a list of the eight results, because the pulled-back board is too small to read.
+- **Work:** the text takes the room it needs and the chart gets what is left, so nothing is cut off. The last stop is a list of the nine results, because the pulled-back board is too small to read.
 - **Condensed type on a canvas uses `"Archivo X"`,** never `extra-condensed`: Safari ignores the stretch keyword there and draws it wide.
 - **Arrows carry U+FE0E,** or iOS draws ↗ as a blue emoji.
 - **Floors:** 44px for things you tap, 12px for text (the globe's two labels are the exception, at 11px).

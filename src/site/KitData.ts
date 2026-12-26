@@ -10,24 +10,24 @@ const gb = (n: string) => `${GB}${n}.svg`;
 const t = (name: string, group: Group, used: string[], sym: string, ...logos: string[]): Tool => ({ name, group, used, sym, logos });
 
 export const BUILDS: Record<string, string> = {
-  PNW: "PNWER Critical Minerals Supply Chain Dashboard", MED: "Medicare Reimbursement Gap Analyzer", NYC: "NYC Taxi Data Lakehouse", FUN: "E-commerce Funnel Lakehouse",
+  PNW: "PNWER Critical Minerals Supply Chain Dashboard", MED: "Medicare Reimbursement Gap Analyzer", TRU: "truthtable: Testing AI Data Agents", NYC: "NYC Taxi Data Lakehouse", FUN: "E-commerce Funnel Lakehouse",
   OLI: "E-Commerce Data Warehouse (Olist)", CRY: "Real-Time Cryptocurrency Market Analyzer", CHA: "Chatflow Messaging System", TRI: "TripMate",
 };
-export const SHORT: Record<string, string> = { PNW: "PNWER", MED: "Medicare", NYC: "NYC Taxi", FUN: "Funnel", OLI: "Olist", CRY: "Crypto", CHA: "Chatflow", TRI: "TripMate" };
+export const SHORT: Record<string, string> = { PNW: "PNWER", MED: "Medicare", TRU: "Truthtable", NYC: "NYC Taxi", FUN: "Funnel", OLI: "Olist", CRY: "Crypto", CHA: "Chatflow", TRI: "TripMate" };
 
 export const TOOLS: Tool[] = [
-  t("Python", "de", ["PNW", "MED", "FUN", "OLI"], "Py", di("python")),
+  t("Python", "de", ["PNW", "MED", "TRU", "FUN", "OLI"], "Py", di("python")),
   t("Java", "de", ["CRY", "CHA"], "Ja", di("java")),
-  t("SQL", "de", ["MED", "FUN"], "SQL"),
+  t("SQL", "de", ["MED", "TRU", "FUN"], "SQL"),
   t("Spark", "de", ["MED", "NYC", "FUN"], "Sp", di("apachespark")),
   t("Databricks + Delta Lake", "de", ["MED", "FUN"], "Db", gb("databricks-icon")),
   t("Kafka", "de", ["CRY"], "Kf", di("apachekafka")),
   t("Flink", "de", ["CRY"], "Fl", gb("apache-flink-icon")),
   t("Airflow", "de", ["NYC", "OLI", "CRY"], "Af", di("apacheairflow")),
-  t("dbt", "de", ["NYC", "FUN", "CRY"], "dbt", gb("dbt-icon")),
+  t("dbt", "de", ["TRU", "NYC", "FUN", "CRY"], "dbt", gb("dbt-icon")),
   t("Snowflake", "de", ["OLI"], "Sf", gb("snowflake-icon")),
   t("PostgreSQL", "de", ["OLI"], "Pg", di("postgresql")),
-  t("DuckDB", "de", ["MED", "NYC"], "Dk", gb("duckdb-icon")),
+  t("DuckDB", "de", ["MED", "TRU", "NYC"], "Dk", gb("duckdb-icon")),
   t("AWS · Azure", "de", ["MED", "NYC", "CHA"], "☁", di("amazonwebservices", "original-wordmark"), di("azure")),
   t("Docker", "de", ["NYC", "OLI", "CRY"], "Dc", di("docker")),
   t("Terraform", "de", ["MED", "NYC"], "Tf", di("terraform")),

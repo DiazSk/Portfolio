@@ -23,6 +23,18 @@ const Lorenz = () => {
   </>;
 };
 
+/* truthtable · two answer sheets, the same 120 items in the same order: Qwen3 8B's first run on the tables alone, then with the
+   notes (answers/qwen3-8b-16k_c0 and _c2.jsonl). Some marks go the other way, and those stay in too */
+const SHEETS = ["110111000011000011001111111000010011111011000001010000001100011111001111101101111011011110001111110111001111001111101111",
+  "111011110011000010001111111100101111111111001111100111110100111111111111001111011111001111001111111111111011111111111111"];
+const Sheets = () => {
+  const marks = (v: string) => SHEETS.map((s, k) => Array.from(s, (c, i) => c === v ? `M${24 + k * 296 + (i % 10) * 26} ${22 + Math.floor(i / 10) * 36.5}h18v26h-18z` : "").join("")).join("");
+  return <>
+    <path className="paper" d={marks("1")} />
+    <path className="hot late" d={marks("0")} />
+  </>;
+};
+
 /* NYC Taxi · one cell per thousand trips: 2,847 read, 91 filtered out */
 const Trips = () => {
   const cols = 39, q = 9, cells = Array.from({ length: 2847 }, (_, i) => i);
@@ -97,6 +109,7 @@ const Seconds = () => {
 const PLATES: (Plate | null)[] = [
   null,
   { tone: "paper", say: `The top 1% of ${nf.format(data.kpi.providers)} providers billing for drugs received ${Math.round(data.kpi.top1 * 100)}% of the drug payments`, from: "Lorenz curve · published records, 2024", draw: Lorenz },
+  { tone: "ink", say: "One mark, one answer. Red is wrong: 48 before the notes, on the left, and 28 after", from: "Qwen3 8B · 120 items · one run", draw: Sheets },
   { tone: "hot", tall: true, say: "One cell, a thousand trips. The 91 light ones were filtered out", from: "2,847,234 in · 2,756,432 kept", draw: Trips },
   { tone: "ink", say: "61 days of sessions: with a cart above the line, with a purchase below. Red is faulty tracking", from: "sessions_daily.csv", draw: Gap },
   { tone: "paper", say: `Brazil, drawn by ${nf.format(data.olist.rows)} geolocation rows`, from: "olist_geolocation_dataset.csv", draw: Brazil },
@@ -105,6 +118,7 @@ const PLATES: (Plate | null)[] = [
   { tone: "paper", say: "One tick, one second: 108 before, 41 after", from: "median story latency", draw: Seconds },
 ];
 export const hasPlate = (i: number) => !!PLATES[i];
+export const isHot = (i: number) => PLATES[i]?.tone === "hot";
 export const plateNote = (i: number) => PLATES[i] && `${PLATES[i]!.say} · ${PLATES[i]!.from}`;
 
 export const EvidencePlate = memo(({ i }: { i: number }) => {

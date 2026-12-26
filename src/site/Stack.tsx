@@ -11,7 +11,7 @@ const SHAPE = ["circle", "square", "diamond", "arch", "quarter", "pill"];
 const ORDER = LAYERS.flatMap(l => l.tools);
 const DE = TOOLS.filter(t => t.group === "de").length;
 const usedBy = (k: string) => TOOLS.filter(t => t.used.includes(k));
-const LONG: Record<string, string> = { PNW: "PNWER", MED: "the Medicare app", NYC: "the taxi lakehouse", FUN: "the funnel lakehouse", OLI: "the Olist warehouse", CRY: "the crypto analyzer", CHA: "Chatflow", TRI: "TripMate" };
+const LONG: Record<string, string> = { PNW: "PNWER", MED: "the Medicare app", TRU: "truthtable", NYC: "the taxi lakehouse", FUN: "the funnel lakehouse", OLI: "the Olist warehouse", CRY: "the crypto analyzer", CHA: "Chatflow", TRI: "TripMate" };
 const cl = (v: number) => Math.min(1, Math.max(0, v));
 const io = (t: number) => t * t * (3 - 2 * t);
 type Pick = { kind: "build" | "tool"; id: string } | null;

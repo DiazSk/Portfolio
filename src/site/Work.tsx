@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { PROJECTS } from "./W1Data";
-import { EvidencePlate, hasPlate } from "./Evidence";
+import { EvidencePlate, hasPlate, isHot } from "./Evidence";
 import { TwoWays } from "./TwoWays";
 import { glide } from "./Scroll";
 import { nearScreen } from "./ProofKit";
 import "./Work.css";
 
 /* WORK, NUMBERS FIRST. The same line, tightened: the sentence opens it once, then every stop is one project filling the
-   screen with its result as the biggest thing on it, and the last move pulls back so all eight results read at once.
+   screen with its result as the biggest thing on it, and the last move pulls back so all nine results read at once.
    Scroll drives the camera, but each stop has a flat spot in the scroll, so the number holds still while it is read. */
 const N = PROJECTS.length, STOPS = N + 2, SEG = 0.8; /* screens of scroll per stop */
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const io = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const pad = (n: number) => String(n).padStart(2, "0");
-const CHIP = ["PNWER", "Medicare", "Taxi", "Funnel", "Olist", "Crypto", "Chatflow", "TripMate"];
+const CHIP = ["PNWER", "Medicare", "Truthtable", "Taxi", "Funnel", "Olist", "Crypto", "Chatflow", "TripMate"];
 
 /* "12.8ms" → its number, its unit, and how wide it sets, so every result can fill the same measure */
 const parts = PROJECTS.map(p => {
@@ -33,9 +33,9 @@ const chamfer = (p: Pt[], r: number) => p.map((b, i) => {
   return `L${b[0] - (b[0] - a[0]) / l1 * k} ${b[1] - (b[1] - a[1]) / l1 * k}L${b[0] + (c[0] - b[0]) / l2 * k} ${b[1] + (c[1] - b[1]) / l2 * k}`;
 }).join("");
 
-/* the board: a snake of eight cards, four across on a desk, two across on a phone; the opening sits before the first */
+/* the board: a snake of nine cards, three across on a desk, two across on a phone; the opening sits before the first */
 const plan = (vw: number, vh: number) => {
-  const phone = vw <= 760, bar = phone ? 48 : 52, cols = phone ? 2 : 4;
+  const phone = vw <= 760, bar = phone ? 48 : 52, cols = phone ? 2 : 3;
   const W = phone ? vw - 28 : vw * 0.89, H = vh - bar - (phone ? 24 : Math.max(40, vh * 0.08));
   const gx = phone ? 40 : vw * 0.1, gy = phone ? 40 : vh * 0.12, cx = W + gx, cy = H + gy;
   const at = PROJECTS.map((_, i) => { const r = Math.floor(i / cols), c = i % cols; return { x: (r % 2 ? cols - 1 - c : c) * cx, y: r * cy, r, back: r % 2 === 1 }; });
@@ -49,9 +49,10 @@ const plan = (vw: number, vh: number) => {
     marks.push(pts.length - 1);
   }
   const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  const gw = cols * cx - gx, rows = Math.ceil(N / cols), gh = rows * cy - gy, area = phone ? 0.66 : 0.57;
-  const s = Math.min(vw * (phone ? 0.9 : 0.94) / gw, (vh * area) / gh);
-  const cams = [{ x: intro.x + vw / 2, y: intro.y + vh / 2, s: 1, sy: vh / 2 }, ...at.map(a => ({ x: a.x + W / 2, y: a.y + H / 2, s: 1, sy: bar + (vh - bar) / 2 })), { x: gw / 2, y: gh / 2, s, sy: vh - (phone ? 16 : vh * 0.035) - gh * s / 2 }];
+  const gw = cols * cx - gx, rows = Math.ceil(N / cols), gh = rows * cy - gy;
+  /* pulled back: on a desk the board stands to the right of its title, on a phone it sits behind the list */
+  const s = phone ? Math.min(vw * 0.9 / gw, vh * 0.66 / gh) : Math.min(vw * 0.54 / gw, (vh - bar) * 0.86 / gh);
+  const cams = [{ x: intro.x + vw / 2, y: intro.y + vh / 2, s: 1, sy: vh / 2 }, ...at.map(a => ({ x: a.x + W / 2, y: a.y + H / 2, s: 1, sy: bar + (vh - bar) / 2 })), phone ? { x: gw / 2, y: gh / 2, s, sy: vh - 16 - gh * s / 2 } : { x: gw - vw * 0.47 / s, y: gh / 2, s, sy: bar + (vh - bar) / 2 }];
   return { vw, vh, W, H, at, intro, pts, d: chamfer(pts, phone ? 14 : 30), stops: [0, ...marks.map(m => len[m]), len[len.length - 1]], total: len[len.length - 1], cams, phone };
 };
 
@@ -116,7 +117,7 @@ export const Work = () => {
     <section ref={root} id="work" className="nw" aria-label="Work" style={{ height: `calc(${(STOPS - 1) * SEG * 100 + 100} * 1svh)` }}>
       <div className="nw-stage">
         <nav className="nw-bar" aria-label="Projects">
-          <span className="nw-hud"><b>02</b> Work{p ? ` · ${pad(now)}/${pad(N)} ${p.category}` : now ? " · All eight" : ""}{!now && <span> · Eight systems, seven public repos</span>}</span>
+          <span className="nw-hud"><b>02</b> Work{p ? ` · ${pad(now)}/${pad(N)}` : now ? " · All nine" : ""}{p && <small> {p.category}</small>}{!now && <span> · Nine systems, eight public repos</span>}</span>
           <ul className="nw-chips">{CHIP.map((c, i) => <li key={c}><button type="button" aria-current={now === i + 1} onClick={() => jump(i + 1)}>{c}</button></li>)}</ul>
           <i aria-hidden="true" />
         </nav>
@@ -129,7 +130,7 @@ export const Work = () => {
           {PROJECTS.map((q, i) => {
             const m = parts[i], a = b.at[i];
             return (
-              <article key={q.short} className={`nw-card${a.back ? " flip" : ""}${i === 2 || i === 5 ? " on-hot" : ""}${open === i ? " open" : ""}`} aria-label={q.name}
+              <article key={q.short} className={`nw-card${a.back ? " flip" : ""}${isHot(i) ? " on-hot" : ""}${open === i ? " open" : ""}`} aria-label={q.name}
                 style={{ left: a.x, top: a.y, width: b.W, height: b.H, "--w": m.w } as CSSProperties} onClick={() => root.current!.classList.contains("far") && jump(i + 1)}>
                 <div className="nw-txt">
                   <p className="nw-k"><b>P·{pad(i + 1)}</b><span>{q.category}</span></p>
@@ -156,7 +157,7 @@ export const Work = () => {
             );
           })}
         </div>
-        <div className="nw-end"><p className="nw-disp">Eight systems, <em>one line.</em></p><p>Seven of the eight repos are public. Pick any result to go back to it.</p>
+        <div className="nw-end"><p className="nw-disp">Nine systems, <em>one line.</em></p><p>Eight of the nine repos are public. Pick any result to go back to it.</p>
           <ol className="nw-all">{PROJECTS.map((q, i) => <li key={q.short}><button type="button" onClick={() => jump(i + 1)}>{CHIP[i]}<b>{show(i, 1)}{parts[i].unit}</b></button></li>)}</ol></div>
       </div>
     </section>

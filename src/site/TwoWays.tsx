@@ -33,6 +33,15 @@ const Server = () => <>
   <Go d="M540 150H595" at={500} /><g className="fade"><path d="M607 118L631 182M633 118L657 182" className="l thick" /></g><path d="M668 150H700" className="l" />
   <rect x={701} y={91} width={178} height={118} className="o dash pop" style={{ animationDelay: "700ms" }} /><T x={790} y={158} c="b" end="middle">Database</T><T x={632} y={245} end="middle">Azure subscription closed</T>
 </>;
+/* truthtable: one provider who moved (an example), and where each year's money lands */
+const Moved = ({ now }: { now?: boolean }) => <>
+  {["2023", "2024"].map((y, i) => { const t = 24 + i * 118, lost = now && !i; return <g key={y}>
+    <Box x={20} y={t} w={300} h={92} c={lost ? "w" : "k"} d={i * 160} /><T x={170} y={t + 57} c={`b ${lost ? "" : "inv"}`} end="middle">{y} money</T>
+    {now ? <Go d={i ? "M320 188H560" : "M320 70H440V160H560"} c={i ? "l" : "l thick"} at={i * 160 + 200} /> : <Go d={`M320 ${t + 46}H560`} at={i * 160 + 200} />}
+    {lost ? <><rect x={561} y={t + 1} width={318} height={90} className="o dash pop" /><T x={720} y={t + 57} c="b" end="middle">State A: gone</T></>
+      : <><Box x={560} y={t} w={320} h={92} c={i ? "k" : "r"} d={i * 160 + 300} /><T x={720} y={t + 57} c={`b ${i ? "inv" : ""}`} end="middle">State {i ? "B" : "A"}{now ? "" : `, ${y}`}</T></>}</g>; })}
+  <T x={20} y={276} c="s">Example: one provider who moved</T>
+</>;
 /* Taxi: what each dbt run has to read */
 const Runs = ({ every }: { every?: boolean }) => <>
   {seq(9).map(i => { const h = every || !i ? 190 : 26; return <g key={i}><Box x={20 + i * 96} y={220 - h} w={82} h={h} c={every ? "k" : i ? "k" : "r"} d={i * 90} />{every && i > 0 && <T x={61 + i * 96} y={132} c="b sm inv" end="middle">again</T>}</g>; })}
@@ -78,6 +87,7 @@ const Ids = ({ ask }: { ask?: boolean }) => <>
 const WAYS: [Way, Way][] = [
   [{ big: "Not|disclosed", cap: "The gap stays visible, so PNWER sees exactly where its members can fill in the rest.", draw: <Ore /> }, { big: "A good|guess", cap: "Legislators and industry read this dashboard. A plausible guess would be cited as fact.", draw: <Ore guess /> }],
   [{ big: "90 KB", cap: "covers every panel, from static files. There is no server behind the link to expire.", draw: <Files /> }, { big: "Link|expired", cap: "My Azure subscription closed mid-project. A dashboard with a server behind it goes down too.", draw: <Server /> }],
+  [{ big: "A row|a year", cap: "2023 keeps 2023's facts. 18,326 providers moved state by 2024, and both addresses stay true.", draw: <Moved /> }, { big: "Past|erased", cap: "One current row per provider moves 2023's money to wherever they live in 2024.", draw: <Moved now /> }],
   [{ big: "Clean|once", cap: "Dedupe, schema and nulls are handled at ingest. 96.8% of trips kept, the same for every model after.", draw: <Runs /> }, { big: "$5 a TB", cap: "on every dbt model run, and it compounds as the catalog grows toward 100 GB and up.", draw: <Runs every /> }],
   [{ big: "+1.45 pts", cap: "cart reach in Black Friday week, on fully tracked days only. 95% CI +0.56 to +2.33.", draw: <Days /> }, { big: "+2.5 pts", cap: "My first published result. Its baseline included 11 days when most carts were never logged.", draw: <Days all /> }],
   [{ big: "Counted|once", cap: "Orders and items keep separate fact tables, so a total has one place to live. Queries run 90% faster.", draw: <Grain /> }, { big: "Counted|3×", cap: "One wide table repeats the order on every item row, and every sum over it is wrong.", draw: <Grain wide /> }],

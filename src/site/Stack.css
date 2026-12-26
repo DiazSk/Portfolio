@@ -54,9 +54,9 @@
 @keyframes kt-pop{from{scale:.6}}
 
 /* the eight builds along the foot */
-.kt-builds{grid-column:1/-1;position:relative;z-index:3;display:grid;grid-template-columns:repeat(8,1fr);border-top:2px solid var(--ink);background:var(--paper)}
+.kt-builds{grid-column:1/-1;position:relative;z-index:3;display:grid;grid-template-columns:repeat(9,1fr);border-top:2px solid var(--ink);background:var(--paper)}
 .kt-builds button{display:block;width:100%;padding:16px 1vw 14px 1.2vw;border-right:1px solid var(--rule);transition:background .28s,color .28s}
-.kt-builds b{display:block;font-weight:900;font-variation-settings:"wdth" 62;font-size:min(2.35vw,34px);line-height:1;text-transform:uppercase;letter-spacing:-.005em}
+.kt-builds b{display:block;font-weight:900;font-variation-settings:"wdth" 62;font-size:min(1.9vw,34px);line-height:1;text-transform:uppercase;letter-spacing:-.005em}
 .kt-builds span{display:block;margin-top:7px;font:600 clamp(12px,.84vw,17px)/1 var(--mono)}
 .kt-builds button:hover{background:#0a0a0912}
 .kt-builds button.lit{background:var(--hot)}

@@ -1,6 +1,6 @@
 # Zaid Shaikh — Portfolio
 
-Portfolio site for Zaid Shaikh, a data engineer in Seattle who also builds AI products. Eight systems, seven of them in public repositories, each with the number that decided it.
+Portfolio site for Zaid Shaikh, a data engineer in Seattle who also builds AI products. Nine systems, eight of them in public repositories, each with the number that decided it.
 
 **Live:** [zaid-data.vercel.app](https://zaid-data.vercel.app)
 
@@ -16,6 +16,7 @@ Every measured number on the site is carried against the design it replaced, bec
 |---|---|---|
 | PNWER Critical Minerals Supply Chain Dashboard | Analytics Engineering | 34 cross-border routes, 74 transport legs, 24 of 32 producing mines |
 | Medicare Reimbursement Gap Analyzer | Data Engineering | 48.5M records, 2020 to 2024; 25 data checks, 358 automated tests |
+| truthtable: Testing AI Data Agents | Data Engineering + AI | 60% to 77% right for a local 8B model after 650 words of notes, one run; 1,960 graded answers published |
 | NYC Taxi Data Lakehouse | Data Engineering | 2.8M clean records, 96.8% retention |
 | E-commerce Funnel Lakehouse | Analytics Engineering | +1.45 pp cart reach in Black Friday week, 95% CI +0.56 to +2.33; 410.3M events |
 | E-Commerce Data Warehouse (Olist) | Analytics Engineering | 90% query latency reduction |

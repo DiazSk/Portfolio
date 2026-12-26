@@ -12,6 +12,8 @@
 .nw-bar{position:absolute;z-index:6;inset:0 0 auto;height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 3vw;background:var(--paper);border-bottom:1px solid var(--rule)}
 .nw-bar i{position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--hot);transform:scaleX(0);transform-origin:0 50%}
 .nw-hud{font:600 clamp(12px,.84vw,17px)/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.nw-hud small{font:inherit}
+@media (min-width:761px) and (max-width:1240px){.nw-hud span,.nw-hud small{display:none}}
 .nw-hud b{color:var(--hot);font-weight:700}
 .nw-chips{display:flex;list-style:none;gap:2px}
 .nw-chips button{height:36px;padding:0 .76vw;font:600 clamp(12px,.84vw,17px)/1 var(--mono);letter-spacing:.02em;white-space:nowrap;transition:background .28s,color .28s}
@@ -79,9 +81,9 @@
 .nw-card.open .nw-why{clip-path:inset(0)!important;visibility:visible;transition:clip-path .7s cubic-bezier(.77,0,.18,1)}
 
 /* pulled back: all eight at once */
-.nw-end{position:absolute;z-index:3;left:3vw;right:3vw;top:calc(var(--bar) + 4vh);display:flex;justify-content:space-between;align-items:flex-end;opacity:0;pointer-events:none}
-.nw-end p:first-child{font-size:min(11.4vw,25vh)}
-.nw-end p + p{max-width:21ch;font-size:clamp(17px,1.2vw,24px);line-height:1.35;padding-bottom:1.4vh}
+.nw-end{position:absolute;z-index:3;left:3vw;width:35vw;top:calc(var(--bar) + 6vh);bottom:6vh;display:flex;flex-direction:column;justify-content:space-between;opacity:0;pointer-events:none}
+.nw-end p:first-child{font-size:min(9.4vw,24vh)}
+.nw-end p + p{max-width:24ch;font-size:clamp(17px,1.2vw,24px);line-height:1.35}
 .nw-all{padding:0}
 .nw.far .nw-card{cursor:pointer}
 .nw.far .nw-card *{pointer-events:none}
@@ -117,7 +119,7 @@
   .nw-fig .ev-c{padding:4px 16px 12px;font-size:12px}
   .nw-fig .ev-c span{display:none}
   /* pulled back, eight cards are too small to read on a phone: the same eight results, as a list */
-  .nw-end{inset:var(--bar) 0 0;padding:18px 16px 10px;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--paper)}
+  .nw-end{inset:var(--bar) 0 0;width:auto;padding:18px 16px 10px;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--paper)}
   .nw-end p:first-child{font-size:min(13.4vw,8.4svh)}
   .nw-all{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:14px;list-style:none;border-top:2px solid var(--ink)}
   .nw-all li{flex:1;min-height:44px;border-bottom:1px solid var(--rule)}
