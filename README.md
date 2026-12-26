@@ -99,7 +99,7 @@ Portfolio/
 │   ├── site/                 # the whole page, one file pair per section
 │   │   ├── PortfolioUnified.tsx   # section order
 │   │   ├── W1Data.ts              # projects: the content source of truth
-│   │   ├── KitData.ts             # the 21 tools and the builds they went into
+│   │   ├── KitData.ts             # the 23 tools and the builds they went into
 │   │   ├── fulltime/              # the free kick: 3D, physics and sound, loaded only when a visitor gets near
 │   │   ├── OffPassions.ts         # life off the clock, in Zaid's own words only
 │   │   └── Unified.css            # shared tokens and phone corrections

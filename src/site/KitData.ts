@@ -1,4 +1,4 @@
-/* The kit at the end of Work. The locked stack (2026-11-26): 15 data-engineering tools + 6 software & AI tools, each joined to the builds
+/* The kit at the end of Work. The locked stack (2026-11-26): 16 data-engineering tools + 7 software & AI tools (MCP and GitHub Actions joined 2026-12-25), each joined to the builds
    that used it. Every decision, reason and number below is quoted from the project data (W1Data); nothing estimated. */
 export type Group = "de" | "swe";
 /* each logo in its original colours: Devicon where it has the mark, gilbarbara/logos (pinned commit) where it doesn't */
@@ -31,23 +31,25 @@ export const TOOLS: Tool[] = [
   t("AWS · Azure", "de", ["MED", "NYC", "CHA"], "☁", di("amazonwebservices", "original-wordmark"), di("azure")),
   t("Docker", "de", ["NYC", "OLI", "CRY"], "Dc", di("docker")),
   t("Terraform", "de", ["MED", "NYC"], "Tf", di("terraform")),
+  t("GitHub Actions", "de", ["PNW", "MED", "TRU", "FUN", "CRY"], "CI", di("githubactions")),
   t("TypeScript", "swe", ["CRY", "TRI"], "TS", di("typescript")),
   t("Next.js", "swe", ["CRY", "TRI"], "Nx", di("nextjs")),
   t("Claude API", "swe", ["TRI"], "AI", gb("claude-icon")),
+  t("MCP", "swe", ["TRU"], "MCP", gb("model-context-protocol-icon")),
   t("RabbitMQ", "swe", ["CHA"], "Rq", di("rabbitmq")),
   t("MySQL", "swe", ["CHA"], "My", di("mysql")),
   t("WebSockets", "swe", ["CHA"], "WS", gb("websocket")),
 ];
 export const tool = (n: string) => TOOLS.find(x => x.name === n)!;
 
-/* the 21 tools grouped by system layer, never alphabetically (each tool sits in exactly one layer) */
+/* the 23 tools grouped by system layer, never alphabetically (each tool sits in exactly one layer) */
 export const LAYERS: { k: string; name: string; tools: string[] }[] = [
   { k: "lang", name: "Languages", tools: ["Python", "Java", "SQL", "TypeScript"] },
   { k: "stream", name: "Streaming & messaging", tools: ["Kafka", "Flink", "RabbitMQ", "WebSockets"] },
-  { k: "compute", name: "Compute & transform", tools: ["Spark", "Databricks + Delta Lake", "dbt"] },
+  { k: "compute", name: "Compute & orchestration", tools: ["Spark", "Databricks + Delta Lake", "dbt", "Airflow"] },
   { k: "store", name: "Storage & warehouse", tools: ["Snowflake", "PostgreSQL", "DuckDB", "MySQL"] },
-  { k: "ship", name: "Orchestration & infra", tools: ["Airflow", "Docker", "Terraform", "AWS · Azure"] },
-  { k: "apps", name: "Apps & AI", tools: ["Next.js", "Claude API"] },
+  { k: "ship", name: "CI/CD & infra", tools: ["GitHub Actions", "Docker", "Terraform", "AWS · Azure"] },
+  { k: "apps", name: "Apps & AI", tools: ["Next.js", "Claude API", "MCP"] },
 ];
 export const KEYS = Object.keys(SHORT);
 export const pad2 = (n: number) => String(n).padStart(2, "0");

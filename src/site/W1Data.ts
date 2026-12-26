@@ -208,12 +208,10 @@ export const PROJECTS: Project[] = [
    "SQL",
    "DuckDB",
    "dbt",
-   "sqlglot",
    "MCP",
    "Ollama",
    "Claude Code",
-   "GitHub Actions",
-   "pytest"
+   "GitHub Actions"
   ],
   "github": "https://github.com/DiazSk/truthtable",
   "live": "https://diazsk.github.io/truthtable/"
