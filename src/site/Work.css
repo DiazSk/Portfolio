@@ -130,6 +130,8 @@
 }
 
 /* a short phone: the chart keeps its room, the footnote gives way */
+/* small laptops: the number gives up a little height so the line under it clears the divider */
+@media (min-width:761px) and (max-width:1100px){.nw-rest{margin-bottom:12px}}
 @media (max-width:760px) and (max-height:640px){.nw-rest{display:none}.nw-txt h3{font-size:25px}.nw-num{margin-top:12px;font-size:min(calc(92cqw / var(--w)),20cqh)}.nw-lead{margin-top:14px;font-size:17px}.nw-num.c + .nw-lead{margin-top:24px}.nw-txt .nw-dec{margin-top:12px;padding:10px 0 12px}}
 
 .nw-fig .ev-c > *{min-width:0;overflow-wrap:anywhere}

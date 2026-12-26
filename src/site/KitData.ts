@@ -16,9 +16,9 @@ export const BUILDS: Record<string, string> = {
 export const SHORT: Record<string, string> = { PNW: "PNWER", MED: "Medicare", TRU: "Truthtable", NYC: "NYC Taxi", FUN: "Funnel", OLI: "Olist", CRY: "Crypto", CHA: "Chatflow", TRI: "TripMate" };
 
 export const TOOLS: Tool[] = [
-  t("Python", "de", ["PNW", "MED", "TRU", "FUN", "OLI"], "Py", di("python")),
+  t("Python", "de", ["PNW", "MED", "TRU", "FUN", "OLI", "CRY"], "Py", di("python")),
   t("Java", "de", ["CRY", "CHA"], "Ja", di("java")),
-  t("SQL", "de", ["MED", "TRU", "FUN"], "SQL"),
+  t("SQL", "de", ["MED", "TRU", "FUN", "CRY"], "SQL"),
   t("Spark", "de", ["MED", "NYC", "FUN"], "Sp", di("apachespark")),
   t("Databricks + Delta Lake", "de", ["MED", "FUN"], "Db", gb("databricks-icon")),
   t("Kafka", "de", ["CRY"], "Kf", di("apachekafka")),
@@ -26,7 +26,7 @@ export const TOOLS: Tool[] = [
   t("Airflow", "de", ["NYC", "OLI", "CRY"], "Af", di("apacheairflow")),
   t("dbt", "de", ["TRU", "NYC", "FUN", "CRY"], "dbt", gb("dbt-icon")),
   t("Snowflake", "de", ["OLI"], "Sf", gb("snowflake-icon")),
-  t("PostgreSQL", "de", ["OLI"], "Pg", di("postgresql")),
+  t("PostgreSQL", "de", ["OLI", "CRY"], "Pg", di("postgresql")),
   t("DuckDB", "de", ["MED", "TRU", "NYC"], "Dk", gb("duckdb-icon")),
   t("AWS · Azure", "de", ["MED", "NYC", "CHA"], "☁", di("amazonwebservices", "original-wordmark"), di("azure")),
   t("Docker", "de", ["NYC", "OLI", "CRY"], "Dc", di("docker")),
@@ -38,7 +38,7 @@ export const TOOLS: Tool[] = [
   t("MCP", "swe", ["TRU"], "MCP", gb("model-context-protocol-icon")),
   t("RabbitMQ", "swe", ["CHA"], "Rq", di("rabbitmq")),
   t("MySQL", "swe", ["CHA"], "My", di("mysql")),
-  t("WebSockets", "swe", ["CHA"], "WS", gb("websocket")),
+  t("WebSockets", "swe", ["CRY", "CHA"], "WS", gb("websocket")),
 ];
 export const tool = (n: string) => TOOLS.find(x => x.name === n)!;
 

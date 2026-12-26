@@ -69,7 +69,7 @@ const Brazil = () => {
   </>;
 };
 
-/* Crypto · one unbroken line, one tick per trade: 17,969 in, none missing */
+/* Crypto · one unbroken line, one tick per trade: the 26,063 of the December failure test, none missing after repair */
 const Trades = () => {
   const TURNS = 44, R0 = 8, R1 = 186, n = TURNS * 72;
   let len = 0, px = 0, py = 0, d = "";
@@ -81,7 +81,7 @@ const Trades = () => {
     px = x;
     py = y;
   }
-  const tick = len / 17969;
+  const tick = len / 26063;
   return <path className="ink-s" d={d} strokeWidth="2.7" strokeDasharray={`${(tick * 0.62).toFixed(4)} ${(tick * 0.38).toFixed(4)}`} />;
 };
 
@@ -113,7 +113,7 @@ const PLATES: (Plate | null)[] = [
   { tone: "hot", tall: true, say: "One cell, a thousand trips. The 91 light ones were filtered out", from: "2,847,234 in · 2,756,432 kept", draw: Trips },
   { tone: "ink", say: "61 days of sessions: with a cart above the line, with a purchase below. Red is faulty tracking", from: "sessions_daily.csv", draw: Gap },
   { tone: "paper", say: `Brazil, drawn by ${nf.format(data.olist.rows)} geolocation rows`, from: "olist_geolocation_dataset.csv", draw: Brazil },
-  { tone: "hot", tall: true, say: "17,969 trades, one tick each, no gaps", from: "trade-ID gap tracking", draw: Trades },
+  { tone: "hot", tall: true, say: "26,063 trades, one tick each. None missing after automatic repair", from: "failure test · 25 Dec 2026", draw: Trades },
   { tone: "ink", say: "Write rate at 100, 500, 1,000, 3,000 and 5,000 rows a batch. Production stopped at the red one", from: "ARCHITECTURE.md · approx., local MySQL", draw: Batches },
   { tone: "paper", say: "One tick, one second: 108 before, 41 after", from: "median story latency", draw: Seconds },
 ];

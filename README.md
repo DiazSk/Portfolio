@@ -20,7 +20,7 @@ Every measured number on the site is carried against the design it replaced, bec
 | NYC Taxi Data Lakehouse | Data Engineering | 2.8M clean records, 96.8% retention |
 | E-commerce Funnel Lakehouse | Analytics Engineering | +1.45 pp cart reach in Black Friday week, 95% CI +0.56 to +2.33; 410.3M events |
 | E-Commerce Data Warehouse (Olist) | Analytics Engineering | 90% query latency reduction |
-| Real-Time Cryptocurrency Market Analyzer | Systems Engineering | 12.8 ms p95 REST latency at 1,640 req/s, 0 errors |
+| Real-Time Cryptocurrency Market Analyzer | Systems Engineering | 8 of 8 injected failures recovered without help; 0 of 26,063 trades missing after automatic repair |
 | Chatflow Messaging System | Backend SWE | 21,091 msg/s, 99.98% persisted across 1M messages |
 | TripMate | Systems Engineering | 41 s median story latency, from 108 s; every model call traced |
 

@@ -411,10 +411,10 @@ export const PROJECTS: Project[] = [
   "name": "Real-Time Cryptocurrency Market Analyzer",
   "short": "Crypto Market Analyzer",
   "category": "Systems Engineering",
-  "tagline": "Streaming pipeline from Coinbase to a Next.js terminal, chaos-tested for zero trade loss",
+  "tagline": "Streaming pipeline from Coinbase to a live market analysis site, chaos-tested and self-repairing",
   "metric": {
-   "value": "12.8ms",
-   "label": "p95 REST latency · 1,640 req/s · 0 errors"
+   "value": "8 of 8",
+   "label": "injected failures recovered without help · 0 of 26,063 trades missing after automatic repair"
   },
   "arch": [
    {
@@ -426,7 +426,7 @@ export const PROJECTS: Project[] = [
    {
     "stage": "Stream",
     "items": [
-     "Kafka · 4 partitions"
+     "Kafka · 4 partitions + dead-letter topic"
     ]
    },
    {
@@ -440,20 +440,23 @@ export const PROJECTS: Project[] = [
     "stage": "Store",
     "items": [
      "TimescaleDB · rollups",
-     "Redis · latest + pub/sub"
+     "Redis · latest + pub/sub",
+     "Apache Iceberg · raw trade archive"
     ]
    },
    {
     "stage": "Serve",
     "items": [
      "FastAPI · REST + WebSocket",
-     "Next.js terminal"
+     "Next.js site · three.js, GSAP"
     ]
    },
    {
     "stage": "Analyze",
     "items": [
-     "Airflow → dbt · 14 models"
+     "Airflow, hourly · gap repair, candle reconcile, archive",
+     "dbt · 15 models",
+     "Prometheus + Grafana · alerts"
     ]
    }
   ],
@@ -464,19 +467,23 @@ export const PROJECTS: Project[] = [
   },
   "highlights": [
    "Ingested 17,969 trades with 0 duplicates and 0 missed, verified by trade-ID gap tracking, and produced 0 bad candles — every candle carrying trade_count > 0 and low ≤ VWAP ≤ high",
-   "Chaos-tested the pipeline: a Flink TaskManager crash, a Kafka broker restart and a 30-second Postgres outage each cost 0 lost trades and 0 inconsistent candles; the Redis scenario surfaced a real bug, an API pub/sub listener that died on redis-py's own ConnectionError so live trades never resumed, now fixed and covered by a test",
-   "Measured REST p95 at 12.8 ms across 10 concurrent clients (1,640 req/s, 0 errors) and fanned live updates out to 400 concurrent WebSocket clients at a 1.000 minimum delivery ratio, with p95 exchange-to-client lag of 166 ms"
+   "Injected eight failures against the live feed, including three minutes without Kafka: every one recovered without help and left 0 wrong candles. 26 trades were missed while faults were active and more when Coinbase's own connection dropped; the repair jobs refetched them by trade ID, leaving 0 of 26,063 missing",
+   "Measured the API at 1,559 req/s with 50 concurrent clients (p95 61 ms, 0 errors) on one laptop, and delivered 100% of live trades to 400 WebSocket clients, with p95 exchange-to-client lag of 119 to 156 ms at up to 200 clients"
   ],
   "tech": [
+   "Python",
    "Apache Kafka",
    "Apache Flink (Java)",
    "TimescaleDB",
    "Redis",
+   "Apache Iceberg",
    "dbt",
    "Apache Airflow",
    "FastAPI",
    "Next.js",
    "TypeScript",
+   "Prometheus",
+   "Grafana",
    "Docker Compose"
   ],
   "github": "https://github.com/DiazSk/Real-Time-Cryptocurrency-Market-Analyzer",
