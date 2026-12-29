@@ -538,7 +538,7 @@ export const PROJECTS: Project[] = [
   "highlights": [
    "Rebuilt a Java chat backend on Kafka, Cassandra and Redis that lost none of 1,050,990 confirmed messages across 109 test runs, 104 of them with an injected failure; the previous version lost 463 to 13,900 of 240,000 when its processor was killed under heavy load",
    "Migrated a live MySQL chat database to Cassandra with Debezium and Kafka: 420,261 messages matched by count and checksum over three runs, despite crashes of Debezium, Kafka and the storing service",
-   "Wrote Terraform for Kafka, Cassandra and ECS across three availability zones, tested end to end on an AWS emulator with one Kafka and one Cassandra server killed mid-traffic and no message lost; it has not run on real AWS"
+   "Ran it on real AWS, nine servers across three availability zones provisioned with Terraform: 0 of 144,734 confirmed messages lost over 10 runs while Kafka, Cassandra and service servers were crashed, shut down and switched off; the runs caught two bugs the one-machine tests had missed"
   ],
   "tech": [
    "Java 21",

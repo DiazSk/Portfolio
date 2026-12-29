@@ -30,7 +30,7 @@ export const TOOLS: Tool[] = [
   t("PostgreSQL", "de", ["OLI", "CRY"], "Pg", di("postgresql")),
   t("Cassandra", "de", ["CHA"], "Cs", di("cassandra")),
   t("DuckDB", "de", ["MED", "TRU", "NYC"], "Dk", gb("duckdb-icon")),
-  t("AWS · Azure", "de", ["MED", "NYC"], "☁", di("amazonwebservices", "original-wordmark"), di("azure")),
+  t("AWS · Azure", "de", ["MED", "NYC", "CHA"], "☁", di("amazonwebservices", "original-wordmark"), di("azure")),
   t("Docker", "de", ["NYC", "OLI", "CRY", "CHA"], "Dc", di("docker")),
   t("Terraform", "de", ["MED", "NYC", "CHA"], "Tf", di("terraform")),
   t("GitHub Actions", "de", ["PNW", "MED", "TRU", "FUN", "CRY", "CHA"], "CI", di("githubactions")),
