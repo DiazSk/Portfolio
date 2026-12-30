@@ -35,13 +35,13 @@ const Sheets = () => {
   </>;
 };
 
-/* NYC Taxi · one cell per thousand trips: 2,847 read, 91 filtered out */
-const Trips = () => {
-  const cols = 39, q = 9, cells = Array.from({ length: 2847 }, (_, i) => i);
-  const d = (from: number, to: number) => cells.slice(from, to).map(i => `M${24 + (i % cols) * q} ${16 + Math.floor(i / cols) * 5.9}h7v4.2h-7z`).join("");
+/* NYC Taxi · the hourly mart's grain: hour of day by day of week (24 × 7); Sunday and Saturday are the SQL's weekend */
+const Week = () => {
+  const cell = (d: number, h: number) => `M${30 + d * 50} ${12 + h * 19}h44v15h-44z`;
+  const cells = (days: number[]) => days.flatMap(d => Array.from({ length: 24 }, (_, h) => cell(d, h))).join("");
   return <>
-    <path className="ink" d={d(0, 2756)} />
-    <path className="paper late" d={d(2756, 2847)} />
+    <path className="paper" d={cells([1, 2, 3, 4, 5])} />
+    <path className="hot late" d={cells([0, 6])} />
   </>;
 };
 
@@ -114,7 +114,7 @@ const PLATES: (Plate | null)[] = [
   null,
   { tone: "paper", say: `The top 1% of ${nf.format(data.kpi.providers)} providers billing for drugs received ${Math.round(data.kpi.top1 * 100)}% of the drug payments`, from: "Lorenz curve · published records, 2024", draw: Lorenz },
   { tone: "ink", say: "One mark, one answer. Red is wrong: 48 before the notes, on the left, and 28 after", from: "Qwen3 8B · 120 items · one run", draw: Sheets },
-  { tone: "hot", tall: true, say: "One cell, a thousand trips. The 91 light ones were filtered out", from: "2,847,234 in · 2,756,432 kept", draw: Trips },
+  { tone: "ink", tall: true, say: "The hourly mart, one cell per hour of the week. Red is the weekend", from: "hourly_trip_patterns.sql", draw: Week },
   { tone: "ink", say: "61 days of sessions: with a cart above the line, with a purchase below. Red is faulty tracking", from: "sessions_daily.csv", draw: Gap },
   { tone: "paper", say: `Brazil, drawn by ${nf.format(data.olist.rows)} geolocation rows`, from: "olist_geolocation_dataset.csv", draw: Brazil },
   { tone: "hot", tall: true, say: "26,063 trades, one tick each. None missing after automatic repair", from: "failure test · 25 Dec 2026", draw: Trades },

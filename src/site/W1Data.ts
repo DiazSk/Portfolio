@@ -220,10 +220,10 @@ export const PROJECTS: Project[] = [
   "name": "NYC Taxi Data Lakehouse",
   "short": "NYC Taxi Lakehouse",
   "category": "Data Engineering",
-  "tagline": "Cloud-native lakehouse processing 2.8M+ taxi records on AWS",
+  "tagline": "Batch lakehouse for NYC taxi trips: a Glue PySpark job cleans the raw files once, and dbt models read only the clean copy",
   "metric": {
-   "value": "2.8M",
-   "label": "clean records · 96.8% retention"
+   "value": "3",
+   "label": "dbt marts on one staging view · tested ranges for distance, duration and passengers"
   },
   "arch": [
    {
@@ -252,14 +252,14 @@ export const PROJECTS: Project[] = [
    }
   ],
   "decision": {
-   "chose": "AWS Glue (serverless managed Spark) for ETL",
-   "over": "AWS Athena querying raw S3 Parquet directly with no ETL layer",
-   "because": "Athena's $5/TB scan cost would compound across every dbt model run once the pipeline scales toward the full 100GB+ TLC catalog; Glue runs deduplication, schema normalization, and null-handling once at ingest, producing the 96.8% retention rate as a durable, guaranteed fact rather than a per-query assumption, at the cost of an explicit ETL step."
+   "chose": "Filtering bad trips once, in a Glue PySpark job at ingest",
+   "over": "Querying the raw S3 Parquet directly from every dbt model",
+   "because": "Null and out-of-range trips are dropped once, and the output is partitioned by year and month, so every dbt model reads the same clean trips instead of each re-applying its own filters to the raw files. The price is an extra ETL step to run and pay for."
   },
   "highlights": [
-   "Provisioned AWS cloud infrastructure (S3 data lake, Glue serverless Spark jobs, IAM roles) using Terraform IaC, enabling reproducible deployments across environments",
-   "Processed 2,847,234 NYC taxi trip records (Parquet) through PySpark ETL on AWS Glue with null and quality filters, retaining 96.8% (2,756,432 clean records) partitioned by year/month",
-   "Automated daily batch pipeline via Airflow DAG with GlueJobOperator; built dbt analytics layer (staging view + 3 mart tables) with data quality tests on distance, duration, and passenger ranges"
+   "Wrote Terraform for the S3 data-lake bucket and a PySpark job for AWS Glue that drops null and out-of-range trips and partitions the output by year and month",
+   "Scheduled the Glue job daily in Airflow with GlueJobOperator, feeding a dbt layer of one staging view and three mart tables",
+   "Tested the dbt layer on distance (0 to 100 miles), trip duration (0 to 1,440 minutes) and passenger count (1 to 8)"
   ],
   "tech": [
    "Terraform",
@@ -348,10 +348,10 @@ export const PROJECTS: Project[] = [
   "name": "E-Commerce Data Warehouse (Olist)",
   "short": "Olist Warehouse",
   "category": "Analytics Engineering",
-  "tagline": "Medallion Architecture warehouse integrating 14 data sources with 1.6M records",
+  "tagline": "Medallion warehouse in PostgreSQL over 14 Olist sources, about 1.6M rows, with a star schema built to count every total once",
   "metric": {
-   "value": "90%",
-   "label": "query latency reduction"
+   "value": "1.59M",
+   "label": "rows from 14 sources · 11 CSV files and 3 APIs"
   },
   "arch": [
    {
@@ -382,24 +382,23 @@ export const PROJECTS: Project[] = [
    {
     "stage": "Serve",
     "items": [
-     "Snowflake"
+     "PostgreSQL · Airflow"
     ]
    }
   ],
   "decision": {
    "chose": "A strict star schema with two distinct grain-specific fact tables (orders vs. items)",
    "over": "A fully normalized snowflake schema or a single denormalized wide table",
-   "because": "A snowflake schema would introduce excessive join latency for read-heavy OLAP queries, while combining grains into a single fact table would cause double-counting in aggregations. The star schema traded storage redundancy for a 90% query latency reduction."
+   "because": "A snowflake schema adds joins to every read-heavy query, and one fact table at two grains repeats each order on every item row, so sums over it double-count. Two fact tables and a bridge give each total exactly one place to live, at the cost of some repeated storage."
   },
   "highlights": [
-   "Designed a Medallion-architecture data warehouse (Bronze → Silver → Gold), centralizing 14 sources (11 CSVs, 3 APIs) for revenue analytics on 1.6M+ records with a star schema design of 5 dimensions, 2 facts, and 1 bridge table",
-   "Reduced SQL query latency by 90% (5–10s to <1s) through query tuning, refactoring joins, and data normalization for wide tables from 30+ to 13 columns",
-   "Migrated the full automated cloud data pipelines from PostgreSQL to Snowflake cloud DWH, leveraged AI-assisted coding tools for rapid development of Python-based data transformations and stored procedures"
+   "Designed a Medallion warehouse (Bronze → Silver → Gold) in PostgreSQL over 14 sources (11 CSV files, 3 APIs) and about 1.59M rows, with a star schema of 5 dimensions, 2 fact tables and 1 bridge table",
+   "Kept orders and order items in separate fact tables joined through a bridge, so revenue totals are counted once at each grain",
+   "Orchestrated the PostgreSQL load with Airflow in Docker; the olist_etl_pipeline DAG ran end to end with every task succeeding"
   ],
   "tech": [
    "Python",
    "PostgreSQL",
-   "Snowflake",
    "Apache Airflow",
    "Docker",
    "marimo"

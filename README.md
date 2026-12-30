@@ -17,9 +17,9 @@ Every measured number on the site is carried against the design it replaced, bec
 | PNWER Critical Minerals Supply Chain Dashboard | Analytics Engineering | 34 cross-border routes, 74 transport legs, 24 of 32 producing mines |
 | Medicare Reimbursement Gap Analyzer | Data Engineering | 48.5M records, 2020 to 2024; 25 data checks, 358 automated tests |
 | truthtable: Testing AI Data Agents | Data Engineering + AI | 60% to 77% right for a local 8B model after 650 words of notes, one run; 1,960 graded answers published |
-| NYC Taxi Data Lakehouse | Data Engineering | 2.8M clean records, 96.8% retention |
+| NYC Taxi Data Lakehouse | Data Engineering | Glue PySpark ingest, Airflow schedule, dbt staging view + 3 tested marts |
 | E-commerce Funnel Lakehouse | Analytics Engineering | +1.45 pp cart reach in Black Friday week, 95% CI +0.56 to +2.33; 410.3M events |
-| E-Commerce Data Warehouse (Olist) | Analytics Engineering | 90% query latency reduction |
+| E-Commerce Data Warehouse (Olist) | Analytics Engineering | ~1.59M rows from 14 sources; star schema with 2 fact tables and a bridge |
 | Real-Time Cryptocurrency Market Analyzer | Systems Engineering | 8 of 8 injected failures recovered without help; 0 of 26,063 trades missing after automatic repair |
 | Chatflow Messaging System | Backend SWE | 0 of 1,050,990 confirmed messages lost across 109 test runs, 104 with an injected failure |
 | TripMate | Systems Engineering | 41 s median story latency, from 108 s; every model call traced |
